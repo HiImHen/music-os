@@ -27,6 +27,13 @@
 	</p>
 </div>
 
+> [!NOTE]
+> **Music OS fork.** This is [HiImHen](https://github.com/HiImHen)'s fork of LMMS, the starting point for *Music OS*: a personal, Windows-first, local-first DAW for producing, mixing and mastering at release quality, with an FL Studio-style pattern workflow and a modern, strong visual design.
+>
+> **Direction:** keep LMMS's pattern/piano-roll workflow, then (1) modernise the UI and theme, (2) lean on VST3/CLAP plugins for mix and master quality, (3) add Music OS features on top. Upstream is [LMMS/lmms](https://github.com/LMMS/lmms) (GPL-2.0); this fork stays under the same licence.
+>
+> **Windows build:** every push runs the `build` workflow. Download the `mingw64` artifact (an `lmms-*-win64.exe` installer) from the [Actions tab](https://github.com/HiImHen/music-os/actions/workflows/build.yml).
+
 What is LMMS?
 --------------
 
