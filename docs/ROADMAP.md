@@ -45,7 +45,7 @@ Much of the custom DAW's first two months of work is already in LMMS. Use it rat
 | Mixer strips, sends, buses (MX1, MX2, ED12) | Yes | Mixer channels with sends; route tracks to channels |
 | Per-track and master meters (CA4) | Yes | Peak meters in the Mixer |
 | Metronome / count-in (CA14) | Metronome yes | Count-in: check by hand |
-| Recording audio (CA13) | Basic | Record into a Sample track; no takes or comping |
+| Recording audio (CA13) | No | Audio recording is not implemented in this LMMS version (`Song::record()` is a TODO; Sample-track recording is disabled). MIDI recording in the Piano Roll works. Record vocals in another app and import, until roadmap item 5d |
 | Loop playback (CA15) | Yes | Loop points in the timeline |
 | Automation lanes (ED10) | Yes | Automation tracks and editor, any knob |
 | Patterns with linked instances (ED13) | Yes | Pattern Editor (beat/bassline) clips |
@@ -129,7 +129,8 @@ Why second: mixing is where a learner most needs a second opinion, and LMMS has 
 | 5a | Vocal chain template: gate, de-esser, compressor, EQ, saturation (all bundled) | Existing (preset chain) | |
 | 5b | Pitch correction | Plugin (LV2 autotune or new native effect) | Ledger VO3 |
 | 5c | **Hum to MIDI**: record a hum, convert to notes in a clip (offline first; live later) | Plugin | `MusicOS_Voice` (pitch tracker + note logic, 22 tests, std-only) |
-| 5d | Takes and comping | Core, large | Ledger CA17 |
+| 5d | Audio recording into Sample tracks (missing in LMMS today) | Core, large | Ledger CA13 |
+| 5e | Takes and comping, after 5d | Core, large | Ledger CA17 |
 
 ### 6. Performance and workspaces (later)
 
