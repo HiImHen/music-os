@@ -46,6 +46,17 @@ IF(Git_FOUND AND NOT FORCE_VERSION)
 		LIST(GET MAJ_MIN_PAT 0 MAJOR_VERSION)
 		LIST(GET MAJ_MIN_PAT 1 MINOR_VERSION)
 		LIST(GET MAJ_MIN_PAT 2 PATCH_VERSION)
+	ELSE()
+		# No version tag found (e.g. a fork that did not copy upstream's tags):
+		# fall back to the release info from /CMakeLists.txt so that build
+		# metadata such as a pull request number still yields a valid version
+		SET(MAJOR_VERSION "${VERSION_MAJOR}")
+		SET(MINOR_VERSION "${VERSION_MINOR}")
+		SET(PATCH_VERSION "${VERSION_RELEASE}")
+		SET(FORCE_VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_RELEASE}")
+		IF(VERSION_STAGE)
+			list(APPEND PRERELEASE_DATA "${VERSION_STAGE}")
+		ENDIF()
 	ENDIF()
 	# 1 dash total: Dash in latest tag, no additional commits => pre-release
 	IF(TAG_LIST_LENGTH EQUAL 2)
