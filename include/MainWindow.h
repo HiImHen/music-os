@@ -30,10 +30,12 @@
 #include <QList>
 #include <QMainWindow>
 #include <QMdiArea>
+#include <QPointer>
 
 #include "ConfigManager.h"
 
 class QAction;
+class QAbstractButton;
 class QDomElement;
 class QGridLayout;
 
@@ -165,6 +167,9 @@ public slots:
 	void togglePianoRollWin();
 	void toggleControllerRack();
 	void toggleFullscreen();
+	void toggleBrowser();
+	void arrangeWindows();
+	void showKeyboardShortcuts();
 
 	void updatePlayPauseIcons();
 
@@ -249,6 +254,9 @@ private:
 	SessionState m_session;
 	
 	bool maximized;
+
+	//! The browser tab that was open last, so the browser toggle can bring it back
+	QPointer<QAbstractButton> m_lastBrowserTab;
 
 private slots:
 	void browseHelp();
