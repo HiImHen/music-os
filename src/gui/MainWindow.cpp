@@ -24,6 +24,8 @@
 
 #include "MainWindow.h"
 
+#include <algorithm>
+
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDesktopServices>
@@ -34,6 +36,7 @@
 #include <QMessageBox>
 #include <QShortcut>
 #include <QSplitter>
+#include <QToolButton>
 
 #include "AboutDialog.h"
 #include "AutomationEditor.h"
@@ -50,6 +53,8 @@
 #include "ImportFilter.h"
 #include "InstrumentTrackView.h"
 #include "InstrumentTrackWindow.h"
+#include "KeyboardShortcuts.h"
+#include "KeyboardShortcutsDialog.h"
 #include "MicrotunerConfig.h"
 #include "PathUtil.h"
 #include "PatternEditor.h"
@@ -231,6 +236,22 @@ MainWindow::MainWindow() :
 	maximized = isMaximized();
 	new QShortcut(QKeySequence(Qt::Key_F11), this, SLOT(toggleFullscreen()));
 
+	// FL Studio-style window keys. They work alongside Ctrl+1..7 and are
+	// application-wide so they also work from detached editor windows.
+	auto addGlobalShortcut = [this](const QKeySequence& keys, auto slot)
+	{
+		auto shortcut = new QShortcut(keys, this);
+		shortcut->setContext(Qt::ApplicationShortcut);
+		connect(shortcut, &QShortcut::activated, this, slot);
+	};
+	addGlobalShortcut(QKeySequence(Qt::Key_F5), &MainWindow::toggleSongEditorWin);
+	addGlobalShortcut(QKeySequence(Qt::Key_F6), [this] { togglePatternEditorWin(); });
+	addGlobalShortcut(QKeySequence(Qt::Key_F7), &MainWindow::togglePianoRollWin);
+	addGlobalShortcut(QKeySequence(Qt::Key_F9), &MainWindow::toggleMixerWin);
+	addGlobalShortcut(keySequence(Qt::ALT, Qt::Key_F8), &MainWindow::toggleBrowser);
+	addGlobalShortcut(keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_L), &MainWindow::arrangeWindows);
+	addGlobalShortcut(QKeySequence(Qt::Key_F1), &MainWindow::showKeyboardShortcuts);
+
 	if (ConfigManager::inst()->value("tooltips", "disabled").toInt())
 	{
 		qApp->installEventFilter(this);
@@ -383,6 +404,9 @@ void MainWindow::finalize()
 							tr( "Help" ),
 							this, SLOT(help()));
 	}
+
+	help_menu->addAction(embed::getIconPixmap("help"), tr("Keyboard Shortcuts") + "\tF1",
+		this, SLOT(showKeyboardShortcuts()));
 
 	help_menu->addSeparator();
 	help_menu->addAction( embed::getIconPixmap( "icon_small" ), tr( "About" ),
@@ -1060,15 +1084,15 @@ void MainWindow::updateViewMenu()
 	// Not that it's straight visible <-> invisible, more like
 	// not on top -> top <-> invisible
 	m_viewMenu->addAction(embed::getIconPixmap( "songeditor" ),
-			      tr( "Song Editor" ) + "\tCtrl+1",
+			      tr( "Song Editor" ) + "\tF5, Ctrl+1",
 			      this, SLOT(toggleSongEditorWin())
 		);
 	m_viewMenu->addAction(embed::getIconPixmap("pattern_track"),
-					tr("Pattern Editor") + "\tCtrl+2",
+					tr("Pattern Editor") + "\tF6, Ctrl+2",
 					this, SLOT(togglePatternEditorWin())
 		);
 	m_viewMenu->addAction(embed::getIconPixmap( "piano" ),
-			      tr( "Piano Roll" ) + "\tCtrl+3",
+			      tr( "Piano Roll" ) + "\tF7, Ctrl+3",
 			      this, SLOT(togglePianoRollWin())
 		);
 	m_viewMenu->addAction(embed::getIconPixmap( "automation" ),
@@ -1077,7 +1101,7 @@ void MainWindow::updateViewMenu()
 			      SLOT(toggleAutomationEditorWin())
 		);
 	m_viewMenu->addAction(embed::getIconPixmap( "mixer" ),
-			      tr( "Mixer" ) + "\tCtrl+5",
+			      tr( "Mixer" ) + "\tF9, Ctrl+5",
 			      this, SLOT(toggleMixerWin())
 		);
 	m_viewMenu->addAction(embed::getIconPixmap( "controller" ),
@@ -1090,7 +1114,16 @@ void MainWindow::updateViewMenu()
 		);
 
 	m_viewMenu->addSeparator();
-	
+
+	m_viewMenu->addAction(embed::getIconPixmap("sample_file"),
+		tr("Show/hide browser") + "\t" + UI_ALT_KEY + "+F8",
+		this, SLOT(toggleBrowser()));
+	m_viewMenu->addAction(embed::getIconPixmap("songeditor"),
+		tr("Arrange windows") + "\t" + UI_CTRL_KEY + "+Shift+L",
+		this, SLOT(arrangeWindows()));
+
+	m_viewMenu->addSeparator();
+
 	m_viewMenu->addAction(embed::getIconPixmap( "fullscreen" ),
 				tr( "Fullscreen" ) + "\tF11",
 				this, SLOT(toggleFullscreen())
@@ -1186,6 +1219,99 @@ void MainWindow::onToggleMetronome()
 void MainWindow::toggleControllerRack()
 {
 	toggleWindow( getGUI()->getControllerRackView() );
+}
+
+
+
+
+void MainWindow::toggleBrowser()
+{
+	auto sideBar = findChild<SideBar*>();
+	if (sideBar == nullptr) { return; }
+
+	// The side bar's tab buttons are the tool buttons in its button group
+	// (this skips the toolbar's own overflow button)
+	QList<QAbstractButton*> tabs;
+	for (auto button : sideBar->findChildren<QToolButton*>())
+	{
+		if (button->group() != nullptr) { tabs.append(button); }
+	}
+	if (tabs.isEmpty()) { return; }
+
+	for (auto tab : tabs)
+	{
+		if (tab->isChecked())
+		{
+			// A browser is open: remember which one and close it
+			m_lastBrowserTab = tab;
+			tab->click();
+			return;
+		}
+	}
+
+	// Nothing open: reopen the last browser used, or the first one
+	auto tab = (m_lastBrowserTab && tabs.contains(m_lastBrowserTab.data())) ? m_lastBrowserTab.data() : tabs.first();
+	tab->click();
+}
+
+
+
+
+void MainWindow::arrangeWindows()
+{
+	// A standard, FL Studio-like layout: the Song Editor across the top,
+	// the Pattern Editor bottom-left and the Mixer bottom-right.
+	const QRect area = m_workspace->viewport()->rect();
+	if (area.width() < 200 || area.height() < 200) { return; }
+
+	// Give the bottom row at least the height the Mixer needs so its faders
+	// aren't cut off, but always leave the Song Editor a usable amount of room
+	int bottomHeight = area.height() * 2 / 5;
+	if (auto mixerWin = getGUI()->mixerView() ? getGUI()->mixerView()->parentWidget() : nullptr)
+	{
+		bottomHeight = std::max(bottomHeight, mixerWin->minimumSizeHint().height());
+	}
+	bottomHeight = std::min(bottomHeight, area.height() - 150);
+	const int topHeight = area.height() - bottomHeight;
+	const int leftWidth = area.width() * 2 / 5;
+
+	auto place = [this](QWidget* editor, const QRect& rect)
+	{
+		if (editor == nullptr) { return; }
+		auto win = dynamic_cast<SubWindow*>(editor->parentWidget());
+		if (win == nullptr) { return; }
+		if (win->isDetached()) { win->setDetached(false); }
+		win->showNormal();
+		editor->show();
+		win->setGeometry(rect);
+		win->raise();
+	};
+
+	place(getGUI()->songEditor(), QRect(0, 0, area.width(), topHeight));
+	place(getGUI()->patternEditor(), QRect(0, topHeight, leftWidth, area.height() - topHeight));
+	place(getGUI()->mixerView(), QRect(leftWidth, topHeight, area.width() - leftWidth, area.height() - topHeight));
+
+	// The Song Editor is where you usually start, so give it focus
+	if (auto win = dynamic_cast<QMdiSubWindow*>(getGUI()->songEditor()->parentWidget()))
+	{
+		m_workspace->setActiveSubWindow(win);
+	}
+}
+
+
+
+
+void MainWindow::showKeyboardShortcuts()
+{
+	// Reuse the open cheat sheet rather than stacking copies
+	if (auto existing = findChild<KeyboardShortcutsDialog*>())
+	{
+		existing->raise();
+		existing->activateWindow();
+		return;
+	}
+	auto dialog = new KeyboardShortcutsDialog(this);
+	dialog->show();
 }
 
 

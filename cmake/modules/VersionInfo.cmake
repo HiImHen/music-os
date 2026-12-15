@@ -91,8 +91,10 @@ IF(Git_FOUND AND NOT FORCE_VERSION)
 		set(FORCE_VERSION "${FORCE_VERSION}-${PRERELEASE_DATA}")
 	endif()
 
-	# If there is any build metadata, append it after a plus
-	if(BUILD_METADATA)
+	# If there is any build metadata, append it after a plus.
+	# Skip it when no version tag was found (e.g. a fork without tags), since
+	# "+pr123" alone is not a valid version and would break parsing below.
+	if(BUILD_METADATA AND FORCE_VERSION)
 		string(REPLACE ";" "." BUILD_METADATA "${BUILD_METADATA}")
 		set(FORCE_VERSION "${FORCE_VERSION}+${BUILD_METADATA}")
 	endif()
