@@ -26,6 +26,8 @@
 
 #include "PianoRoll.h"
 
+#include "HoverHelp.h"
+
 #include <QtMath>  // IWYU pragma: keep
 #include <QApplication>
 #include <QCheckBox>
@@ -5195,11 +5197,11 @@ PianoRollWindow::PianoRollWindow() :
 {
 	setCentralWidget( m_editor );
 
-	m_playAction->setToolTip(tr( "Play/pause current clip (Space)" ) );
-	m_recordAction->setToolTip(tr( "Record notes from MIDI-device/channel-piano" ) );
-	m_recordAccompanyAction->setToolTip( tr( "Record notes from MIDI-device/channel-piano while playing song or pattern track" ) );
-	m_toggleStepRecordingAction->setToolTip( tr( "Record notes from MIDI-device/channel-piano, one step at the time" ) );
-	m_stopAction->setToolTip( tr( "Stop playing of current clip (Space)" ) );
+	m_playAction->setToolTip(HoverHelp::tip(tr("Play/pause current clip (Space)"), tr("Plays the notes in this clip on a loop so you can hear what you are writing.")));
+	m_recordAction->setToolTip(HoverHelp::tip(tr("Record notes from MIDI-device/channel-piano"), tr("Records what you play on a MIDI keyboard (or your computer keyboard) into this clip.")));
+	m_recordAccompanyAction->setToolTip(HoverHelp::tip(tr("Record while playing"), tr("Plays the rest of the song while recording your notes, so you can play along with the beat.")));
+	m_toggleStepRecordingAction->setToolTip(HoverHelp::tip(tr("Step recording"), tr("Enter notes one at a time without the clock running: press keys, and the cursor moves forward one step after each note.")));
+	m_stopAction->setToolTip(HoverHelp::tip(tr("Stop playing of current clip (Space)"), tr("Stops playback and returns to where you started.")));
 
 	DropToolBar *notesActionsToolBar = addDropToolBarToTop( tr( "Edit actions" ) );
 
@@ -5211,6 +5213,10 @@ PianoRollWindow::PianoRollWindow() :
 	QAction* pitchBendAction = editModeGroup->addAction( embed::getIconPixmap( "automation" ), tr("Pitch Bend mode (Shift+T)" ) );
 
 	drawAction->setChecked( true );
+	drawAction->setToolTip(HoverHelp::tip(tr("Draw mode (Shift+D)"), tr("Click on the grid to add a note, drag a note to move it, drag its right edge to change its length. Right-click a note to delete it.")));
+	eraseAction->setToolTip(HoverHelp::tip(tr("Erase mode (Shift+E)"), tr("Click or drag over notes to delete them.")));
+	selectAction->setToolTip(HoverHelp::tip(tr("Select mode (Shift+S)"), tr("Drag a box around notes to select them, then move, copy or delete them together. Ctrl+A selects everything.")));
+	pitchBendAction->setToolTip(HoverHelp::tip(tr("Pitch Bend mode (Shift+T)"), tr("Click a note to draw a pitch bend on it, making the note slide up or down while it plays.")));
 
 	drawAction->setShortcut(keySequence(Qt::SHIFT, Qt::Key_D ));
 	eraseAction->setShortcut(keySequence(Qt::SHIFT, Qt::Key_E));
@@ -5231,6 +5237,7 @@ PianoRollWindow::PianoRollWindow() :
 	connect(quantizePosAction, &QAction::triggered, [this](){ m_editor->quantizeNotes(PianoRoll::QuantizeAction::Pos); });
 	connect(quantizeLengthAction, &QAction::triggered, [this](){ m_editor->quantizeNotes(PianoRoll::QuantizeAction::Length); });
 
+	quantizeAction->setToolTip(HoverHelp::tip(tr("Quantize"), tr("Snaps the selected notes (or all notes) onto the grid so they are perfectly in time. Use the arrow to quantize only positions or only lengths.")));
 	quantizeButton->setPopupMode(QToolButton::MenuButtonPopup);
 	quantizeButton->setDefaultAction(quantizeAction);
 	quantizeButton->setMenu(quantizeButtonMenu);
@@ -5251,6 +5258,7 @@ PianoRollWindow::PianoRollWindow() :
 	m_fileToolsButton = new QToolButton(m_toolBar);
 	m_fileToolsButton->setIcon(embed::getIconPixmap("file"));
 	m_fileToolsButton->setPopupMode(QToolButton::InstantPopup);
+	m_fileToolsButton->setToolTip(HoverHelp::tip(tr("File actions"), tr("Import a clip from a file into this one, or export these notes to share or reuse in another project.")));
 
 	// Import / export
 	auto importAction = new QAction(embed::getIconPixmap("project_import"), tr("Import clip"), m_fileToolsButton);
@@ -5282,6 +5290,9 @@ PianoRollWindow::PianoRollWindow() :
 	connect( copyAction, SIGNAL(triggered()), m_editor, SLOT(copySelectedNotes()));
 	connect( pasteAction, SIGNAL(triggered()), m_editor, SLOT(pasteNotes()));
 
+	cutAction->setToolTip(HoverHelp::tip(cutAction->text(), tr("Removes the selected notes and keeps them on the clipboard to paste elsewhere.")));
+	copyAction->setToolTip(HoverHelp::tip(copyAction->text(), tr("Copies the selected notes to the clipboard.")));
+	pasteAction->setToolTip(HoverHelp::tip(pasteAction->text(), tr("Pastes copied notes at the position marker.")));
 	copyPasteActionsToolBar->addAction( cutAction );
 	copyPasteActionsToolBar->addAction( copyAction );
 	copyPasteActionsToolBar->addAction( pasteAction );
@@ -5294,6 +5305,7 @@ PianoRollWindow::PianoRollWindow() :
 	auto noteToolsButton = new QToolButton(m_toolBar);
 	noteToolsButton->setIcon(embed::getIconPixmap("tool"));
 	noteToolsButton->setPopupMode(QToolButton::InstantPopup);
+	noteToolsButton->setToolTip(HoverHelp::tip(tr("Note tools"), tr("Extra editing tools for the selected notes (or all notes if none are selected): glue, knife, strum, fill gaps, cut overlaps, even out lengths and reverse.")));
 
 	auto glueAction = new QAction(embed::getIconPixmap("glue"), tr("Glue"), noteToolsButton);
 	connect(glueAction, SIGNAL(triggered()), m_editor, SLOT(glueNotes()));
@@ -5347,7 +5359,7 @@ PianoRollWindow::PianoRollWindow() :
 	m_zoomingComboBox = new ComboBox( m_toolBar );
 	m_zoomingComboBox->setModel( &m_editor->m_zoomingModel );
 	m_zoomingComboBox->setFixedSize( 64, ComboBox::DEFAULT_HEIGHT );
-	m_zoomingComboBox->setToolTip( tr( "Horizontal zooming") );
+	m_zoomingComboBox->setToolTip(HoverHelp::tip(tr("Horizontal zooming"), tr("Zooms in or out on time. Zoom in for precise editing; Ctrl+scroll over the grid also works.")));
 
 	auto zoom_y_lbl = new QLabel(m_toolBar);
 	zoom_y_lbl->setPixmap(embed::getIconPixmap("zoom_y"));
@@ -5355,7 +5367,7 @@ PianoRollWindow::PianoRollWindow() :
 	m_zoomingYComboBox = new ComboBox(m_toolBar);
 	m_zoomingYComboBox->setModel(&m_editor->m_zoomingYModel);
 	m_zoomingYComboBox->setFixedSize(64, ComboBox::DEFAULT_HEIGHT);
-	m_zoomingYComboBox->setToolTip(tr("Vertical zooming"));
+	m_zoomingYComboBox->setToolTip(HoverHelp::tip(tr("Vertical zooming"), tr("Makes each piano key row taller or shorter.")));
 
 	// setup quantize-stuff
 	auto quantize_lbl = new QLabel(m_toolBar);
@@ -5364,7 +5376,7 @@ PianoRollWindow::PianoRollWindow() :
 	m_quantizeComboBox = new ComboBox( m_toolBar );
 	m_quantizeComboBox->setModel( &m_editor->m_quantizeModel );
 	m_quantizeComboBox->setFixedSize(85, ComboBox::DEFAULT_HEIGHT);
-	m_quantizeComboBox->setToolTip( tr( "Quantization") );
+	m_quantizeComboBox->setToolTip(HoverHelp::tip(tr("Quantization"), tr("The grid size that notes snap to when you place or move them. 1/16 is a good starting point for beats; hold Alt while dragging to place notes freely.")));
 
 	// setup note-len-stuff
 	auto note_len_lbl = new QLabel(m_toolBar);
@@ -5373,13 +5385,13 @@ PianoRollWindow::PianoRollWindow() :
 	m_noteLenComboBox = new ComboBox( m_toolBar );
 	m_noteLenComboBox->setModel( &m_editor->m_noteLenModel );
 	m_noteLenComboBox->setFixedSize( 105, ComboBox::DEFAULT_HEIGHT );
-	m_noteLenComboBox->setToolTip( tr( "Note length") );
+	m_noteLenComboBox->setToolTip(HoverHelp::tip(tr("Note length"), tr("Length of new notes you draw. 'Last note' reuses the length of the note you edited last.")));
 
 	// setup key-stuff
 	m_keyComboBox = new ComboBox(m_toolBar);
 	m_keyComboBox->setModel(&m_editor->m_keyModel);
 	m_keyComboBox->setFixedSize(72, ComboBox::DEFAULT_HEIGHT);
-	m_keyComboBox->setToolTip(tr("Key"));
+	m_keyComboBox->setToolTip(HoverHelp::tip(tr("Key"), tr("The root note of the scale to highlight. Pick it together with a scale on the right.")));
 
 	// setup scale-stuff
 	auto scale_lbl = new QLabel(m_toolBar);
@@ -5388,7 +5400,7 @@ PianoRollWindow::PianoRollWindow() :
 	m_scaleComboBox = new ComboBox( m_toolBar );
 	m_scaleComboBox->setModel( &m_editor->m_scaleModel );
 	m_scaleComboBox->setFixedSize(155, ComboBox::DEFAULT_HEIGHT);
-	m_scaleComboBox->setToolTip( tr( "Scale") );
+	m_scaleComboBox->setToolTip(HoverHelp::tip(tr("Scale"), tr("Highlights the notes of a scale (e.g. major or minor) in the grid, so you can write melodies that stay in key.")));
 
 	// setup chord-stuff
 	auto chord_lbl = new QLabel(m_toolBar);
@@ -5397,7 +5409,7 @@ PianoRollWindow::PianoRollWindow() :
 	m_chordComboBox = new ComboBox( m_toolBar );
 	m_chordComboBox->setModel( &m_editor->m_chordModel );
 	m_chordComboBox->setFixedSize(125, ComboBox::DEFAULT_HEIGHT);
-	m_chordComboBox->setToolTip( tr( "Chord" ) );
+	m_chordComboBox->setToolTip(HoverHelp::tip(tr("Chord"), tr("When a chord is chosen, every click draws the whole chord instead of a single note. Set it back to 'No chord' for single notes.")));
 
 	// setup snap-stuff
 	auto snapLbl = new QLabel(m_toolBar);
@@ -5406,12 +5418,12 @@ PianoRollWindow::PianoRollWindow() :
 	m_snapComboBox = new ComboBox(m_toolBar);
 	m_snapComboBox->setModel(&m_editor->m_snapModel);
 	m_snapComboBox->setFixedSize(96, ComboBox::DEFAULT_HEIGHT);
-	m_snapComboBox->setToolTip(tr("Snap mode"));
+	m_snapComboBox->setToolTip(HoverHelp::tip(tr("Snap mode"), tr("Snap: notes jump onto the grid lines. Nudge: notes move in grid-sized steps but keep their offset from the grid.")));
 
 	// -- Clear ghost MIDI clip button
 	m_clearGhostButton = new QPushButton( m_toolBar );
 	m_clearGhostButton->setIcon( embed::getIconPixmap( "clear_ghost_note" ) );
-	m_clearGhostButton->setToolTip( tr( "Clear ghost notes" ) );
+	m_clearGhostButton->setToolTip(HoverHelp::tip(tr("Clear ghost notes"), tr("Hides the faint 'ghost' notes from another clip. You show them by right-clicking a clip and choosing to set it as ghost in the piano roll.")));
 	m_clearGhostButton->setEnabled( false );
 	connect( m_clearGhostButton, SIGNAL(clicked()), m_editor, SLOT(clearGhostClip()));
 	connect( m_editor, SIGNAL(ghostClipSet(bool)), this, SLOT(ghostClipSet(bool)));

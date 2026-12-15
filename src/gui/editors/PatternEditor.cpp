@@ -24,6 +24,8 @@
 
 #include "PatternEditor.h"
 
+#include "HoverHelp.h"
+
 #include <QAction>
 #include <QDomElement>
 #include <QVBoxLayout>
@@ -295,8 +297,8 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 
 	setMinimumWidth(MINIMUM_TRACK_WIDTH + 2 * ClipView::BORDER_WIDTH + PatternEditor::MinPatternWidthPixels);
 
-	m_playAction->setToolTip(tr("Play/pause current pattern (Space)"));
-	m_stopAction->setToolTip(tr("Stop playback of current pattern (Space)"));
+	m_playAction->setToolTip(HoverHelp::tip(tr("Play/pause current pattern (Space)"), tr("Loops the selected pattern so you can hear your beat while you edit it.")));
+	m_stopAction->setToolTip(HoverHelp::tip(tr("Stop playback of current pattern (Space)"), tr("Stops the pattern and goes back to its start.")));
 
 
 	// Pattern selector
@@ -306,6 +308,7 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 	m_patternComboBox->setFixedSize(200, ComboBox::DEFAULT_HEIGHT);
 	m_patternComboBox->setModel(&ps->m_patternComboBoxModel);
 
+	m_patternComboBox->setToolTip(HoverHelp::tip(tr("Pattern selector"), tr("Chooses which pattern you are editing. Each pattern is a separate beat or loop you can place in the Song Editor.")));
 	patternSelectionToolBar->addWidget(m_patternComboBox);
 
 
@@ -314,13 +317,17 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 
 
 	trackAndStepActionsToolBar->addAction(embed::getIconPixmap("add_pattern_track"), tr("New pattern"),
-						Engine::getSong(), SLOT(addPatternTrack()));
+						Engine::getSong(), SLOT(addPatternTrack()))
+		->setToolTip(HoverHelp::tip(tr("New pattern"), tr("Creates a new, empty pattern (and a pattern track for it in the Song Editor).")));
 	trackAndStepActionsToolBar->addAction(embed::getIconPixmap("clone_pattern_track_clip"), tr("Clone pattern"),
-						m_editor, SLOT(cloneClip()));
+						m_editor, SLOT(cloneClip()))
+		->setToolTip(HoverHelp::tip(tr("Clone pattern"), tr("Makes a copy of the current pattern so you can create a variation (e.g. a fill) without changing the original.")));
 	trackAndStepActionsToolBar->addAction(embed::getIconPixmap("add_sample_track"),	tr("Add sample-track"),
-						m_editor, SLOT(addSampleTrack()));
+						m_editor, SLOT(addSampleTrack()))
+		->setToolTip(HoverHelp::tip(tr("Add sample-track"), tr("Adds a row that plays an audio sample. Tip: you can also drag a drum sound from the left sidebar straight into this window.")));
 	trackAndStepActionsToolBar->addAction(embed::getIconPixmap("add_automation"), tr("Add automation-track"),
-						m_editor, SLOT(addAutomationTrack()));
+						m_editor, SLOT(addAutomationTrack()))
+		->setToolTip(HoverHelp::tip(tr("Add automation-track"), tr("Adds a row for automation that repeats with this pattern, e.g. a filter wobble on every bar.")));
 
 	auto stretch = new QWidget(m_toolBar);
 	stretch->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -329,11 +336,14 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 
 	// Step actions
 	trackAndStepActionsToolBar->addAction(embed::getIconPixmap("step_btn_remove"), tr("Remove steps"),
-						m_editor, SLOT(removeSteps()));
+						m_editor, SLOT(removeSteps()))
+		->setToolTip(HoverHelp::tip(tr("Remove steps"), tr("Makes the pattern one bar of steps shorter.")));
 	trackAndStepActionsToolBar->addAction(embed::getIconPixmap("step_btn_add"), tr("Add steps"),
-						m_editor, SLOT(addSteps()));
+						m_editor, SLOT(addSteps()))
+		->setToolTip(HoverHelp::tip(tr("Add steps"), tr("Makes the pattern one bar of steps longer (16 steps in 4/4), so you can program longer beats.")));
 	trackAndStepActionsToolBar->addAction( embed::getIconPixmap("step_btn_duplicate"), tr("Clone Steps"),
-						m_editor, SLOT(cloneSteps()));
+						m_editor, SLOT(cloneSteps()))
+		->setToolTip(HoverHelp::tip(tr("Clone Steps"), tr("Doubles the pattern length by copying the existing steps after themselves.")));
 
 	connect(&ps->m_patternComboBoxModel, SIGNAL(dataChanged()),
 			m_editor, SLOT(updatePosition()));

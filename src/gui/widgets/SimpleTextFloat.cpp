@@ -27,6 +27,7 @@
 #include <QTimer>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QTextDocument>
 
 #include "GuiApplication.h"
 #include "MainWindow.h"
@@ -56,7 +57,12 @@ SimpleTextFloat::SimpleTextFloat() :
 
 void SimpleTextFloat::setText(const QString & text)
 {
+	// Rich text is used for multi-line help descriptions: wrap it like a regular tooltip
+	const bool richText = Qt::mightBeRichText(text);
+	m_textLabel->setWordWrap(richText);
+	m_textLabel->setMaximumWidth(richText ? 360 : QWIDGETSIZE_MAX);
 	m_textLabel->setText(text);
+	adjustSize();
 }
 
 void SimpleTextFloat::showWithDelay(int msecBeforeDisplay, int msecDisplayTime)

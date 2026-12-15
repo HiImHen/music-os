@@ -24,6 +24,8 @@
 
 #include "TimeLineWidget.h"
 
+#include "HoverHelp.h"
+
 #include <QGuiApplication>
 #include <QMenu>
 #include <QMouseEvent>
@@ -82,16 +84,18 @@ void TimeLineWidget::setXOffset(const int x)
 void TimeLineWidget::addToolButtons( QToolBar * _tool_bar )
 {
 	auto autoScroll = new NStateButton(_tool_bar);
+	const auto scrollHelp = tr("Controls whether the view follows the playhead while playing. Click to switch mode.");
 	autoScroll->setGeneralToolTip(tr("Auto scrolling"));
-	autoScroll->addState(embed::getIconPixmap("autoscroll_stepped_on"), tr("Stepped auto scrolling"));
-	autoScroll->addState(embed::getIconPixmap("autoscroll_continuous_on"), tr("Continuous auto scrolling"));
-	autoScroll->addState(embed::getIconPixmap("autoscroll_off"), tr("Auto scrolling disabled"));
+	autoScroll->addState(embed::getIconPixmap("autoscroll_stepped_on"), HoverHelp::tip(tr("Stepped auto scrolling"), scrollHelp));
+	autoScroll->addState(embed::getIconPixmap("autoscroll_continuous_on"), HoverHelp::tip(tr("Continuous auto scrolling"), scrollHelp));
+	autoScroll->addState(embed::getIconPixmap("autoscroll_off"), HoverHelp::tip(tr("Auto scrolling disabled"), scrollHelp));
 	autoScroll->changeState(static_cast<int>(m_autoScroll));
 	connect( autoScroll, SIGNAL(changedState(int)), this,
 					SLOT(toggleAutoScroll(int)));
 
 	auto loopPoints = new NStateButton(_tool_bar);
-	loopPoints->setGeneralToolTip( tr( "Loop points" ) );
+	loopPoints->setGeneralToolTip(HoverHelp::tip(tr("Loop points"), tr("Turns looping on or off. When on, playback repeats the highlighted section of the timeline. "
+		"Right-click the timeline to set the loop start or end, or hold Shift and drag the loop markers.")));
 	loopPoints->addState( embed::getIconPixmap( "loop_points_off" ) );
 	loopPoints->addState( embed::getIconPixmap( "loop_points_on" ) );
 	connect(loopPoints, &NStateButton::changedState, m_timeline, &Timeline::setLoopEnabled);
@@ -101,14 +105,13 @@ void TimeLineWidget::addToolButtons( QToolBar * _tool_bar )
 
 	auto behaviourAtStop = new NStateButton(_tool_bar);
 	behaviourAtStop->addState( embed::getIconPixmap( "back_to_zero" ),
-					tr( "After stopping go back to beginning" )
-									);
+					HoverHelp::tip(tr("After stopping go back to beginning"), tr("Chooses where the playhead goes when you stop. Click to switch mode.")));
 	behaviourAtStop->addState( embed::getIconPixmap( "back_to_start" ),
-					tr( "After stopping go back to "
+					HoverHelp::tip(tr("After stopping go back to "
 						"position at which playing was "
-						"started" ) );
+						"started"), tr("Chooses where the playhead goes when you stop. Click to switch mode.")));
 	behaviourAtStop->addState( embed::getIconPixmap( "keep_stop_position" ),
-					tr( "After stopping keep position" ) );
+					HoverHelp::tip(tr("After stopping keep position"), tr("Chooses where the playhead goes when you stop. Click to switch mode.")));
 	connect(behaviourAtStop, &NStateButton::changedState, m_timeline,
 		[timeline = m_timeline](int value) {
 			timeline->setStopBehaviour(static_cast<Timeline::StopBehaviour>(value));

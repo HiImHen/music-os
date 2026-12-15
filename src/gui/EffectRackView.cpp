@@ -25,6 +25,8 @@
 
 #include "EffectRackView.h"
 
+#include "HoverHelp.h"
+
 #include <QApplication>
 #include <QAction>
 #include <QPushButton>
@@ -68,6 +70,8 @@ EffectRackView::EffectRackView( EffectChain* model, QWidget* parent ) :
 	auto addButton = new QPushButton;
 	addButton->setText( tr( "Add effect" ) );
 	addButton->setFocusPolicy(Qt::NoFocus);
+	addButton->setToolTip(HoverHelp::tip(tr("Add effect"), tr("Adds an effect (EQ, compressor, reverb, delay...) to this chain. "
+		"Effects run from top to bottom; right-click an effect to move or remove it.")));
 
 	effectsLayout->addWidget( addButton );
 

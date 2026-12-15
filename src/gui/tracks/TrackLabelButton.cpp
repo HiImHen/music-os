@@ -26,6 +26,8 @@
 
 #include "TrackLabelButton.h"
 
+#include "HoverHelp.h"
+
 #include <QMouseEvent>
 #include <QSizePolicy>
 
@@ -59,6 +61,9 @@ TrackLabelButton::TrackLabelButton( TrackView * _tv, QWidget * _parent ) :
 	setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 	
 	setIconSize( QSize( 24, 24 ) );
+	setToolTip(HoverHelp::tip(tr("Track name"),
+		tr("Click to open this track's window (instrument sound, effects and settings). "
+			"Double-click or right-click to rename the track.")));
 	connect(m_renameLineEdit, &TrackRenameLineEdit::editingFinished, this, &TrackLabelButton::renameFinished);
 	connect( m_trackView->getTrack(), SIGNAL(dataChanged()), this, SLOT(update()));
 	connect( m_trackView->getTrack(), SIGNAL(nameChanged()), this, SLOT(nameChanged()));

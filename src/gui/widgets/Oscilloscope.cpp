@@ -24,6 +24,8 @@
 
 
 #include <QMouseEvent>
+
+#include "HoverHelp.h"
 #include <QPainter>
 
 #include "Oscilloscope.h"
@@ -58,7 +60,7 @@ Oscilloscope::Oscilloscope( QWidget * _p ) :
 	zeroSampleFrames(m_buffer, frames);
 
 
-	setToolTip(tr("Oscilloscope"));
+	setToolTip(HoverHelp::tip(tr("Oscilloscope"), tr("Shows the shape of the sound coming out of the Master channel. Click to turn it on or off; red means the output is clipping.")));
 }
 
 

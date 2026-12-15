@@ -45,6 +45,7 @@
 #include "GroupBox.h"
 #include "MixerChannelLcdSpinBox.h"
 #include "GuiApplication.h"
+#include "HoverHelp.h"
 #include "Instrument.h"
 #include "InstrumentFunctions.h"
 #include "InstrumentFunctionViews.h"
@@ -139,14 +140,14 @@ InstrumentTrackWindow::InstrumentTrackWindow( InstrumentTrackView * _itv ) :
 	m_muteBtn->setModel(&m_track->m_mutedModel);
 	m_muteBtn->setCheckable(true);
 	m_muteBtn->setObjectName("btn-mute");
-	m_muteBtn->setToolTip(tr("Mute this instrument"));
+	m_muteBtn->setToolTip(HoverHelp::tip(tr("Mute this instrument"), tr("Silences this instrument while you keep working.")));
 	soloMuteLayout->addWidget(m_muteBtn, 0, widgetAlignment);
 
 	m_soloBtn = new AutomatableButton(this, tr("Solo"));
 	m_soloBtn->setModel(&m_track->m_soloModel);
 	m_soloBtn->setCheckable(true);
 	m_soloBtn->setObjectName("btn-solo");
-	m_soloBtn->setToolTip(tr("Solo this instrument"));
+	m_soloBtn->setToolTip(HoverHelp::tip(tr("Solo this instrument"), tr("Plays only this instrument and silences every other track.")));
 	soloMuteLayout->addWidget(m_soloBtn, 0, widgetAlignment);
 
 	basicControlsLayout->addLayout(soloMuteLayout, 0, 0, 2, 1, widgetAlignment);
@@ -191,6 +192,8 @@ InstrumentTrackWindow::InstrumentTrackWindow( InstrumentTrackView * _itv ) :
 
 	// set up pitch range knob
 	m_pitchRangeSpinBox= new LcdSpinBox( 2, nullptr, tr( "Pitch range (semitones)" ) );
+	m_pitchRangeSpinBox->setToolTip(HoverHelp::tip(tr("Pitch range (semitones)"),
+		tr("How far the PITCH knob and your keyboard's pitch-bend wheel can bend notes, in semitones. Drag or scroll to change.")));
 
 	basicControlsLayout->addWidget(m_pitchRangeSpinBox, 0, 5);
 	basicControlsLayout->setAlignment( m_pitchRangeSpinBox, widgetAlignment );
@@ -218,7 +221,7 @@ InstrumentTrackWindow::InstrumentTrackWindow( InstrumentTrackView * _itv ) :
 
 	connect( saveSettingsBtn, SIGNAL(clicked()), this, SLOT(saveSettingsBtnClicked()));
 
-	saveSettingsBtn->setToolTip(tr("Save current instrument track settings in a preset file"));
+	saveSettingsBtn->setToolTip(HoverHelp::tip(tr("Save preset"), tr("Saves this instrument's sound and settings as a preset file, so you can reuse it in other songs from My Presets.")));
 
 	basicControlsLayout->addWidget(saveSettingsBtn, 0, 8);
 
@@ -266,6 +269,11 @@ InstrumentTrackWindow::InstrumentTrackWindow( InstrumentTrackView * _itv ) :
 	m_tabWidget->addTab(m_effectView, tr("Effects"), "fx_tab", 3);
 	m_tabWidget->addTab(m_midiView, tr("MIDI"), "midi_tab", 4);
 	m_tabWidget->addTab(m_tuningView, tr("Tuning and transposition"), "tuning_tab", 5);
+	m_tabWidget->setTabHelp(1, tr("Shape the sound over time: volume envelope (attack, decay, sustain, release), a filter to make it brighter or darker, and LFOs for movement."));
+	m_tabWidget->setTabHelp(2, tr("Turn single notes into full chords, or into arpeggios that play the chord notes one after another."));
+	m_tabWidget->setTabHelp(3, tr("Effects that only apply to this instrument, such as reverb, delay or distortion."));
+	m_tabWidget->setTabHelp(4, tr("Choose which MIDI keyboard or channel plays this instrument, and send its notes to other MIDI gear."));
+	m_tabWidget->setTabHelp(5, tr("Transpose this instrument, change its base note, or use alternative tunings and scales."));
 
 	// setup piano-widget
 	m_pianoView = new PianoView( this );
@@ -465,6 +473,7 @@ void InstrumentTrackWindow::updateInstrumentView()
 	{
 		m_instrumentView = m_track->m_instrument->createView( m_tabWidget );
 		m_tabWidget->addTab( m_instrumentView, tr( "Plugin" ), "plugin_tab", 0 );
+		m_tabWidget->setTabHelp(0, tr("The instrument's own controls: this is where you design its basic sound."));
 		m_tabWidget->setActiveTab( 0 );
 
 		// If instrument is resizable, unset size constraints on tabs.

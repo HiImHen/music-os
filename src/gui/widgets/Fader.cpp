@@ -56,6 +56,7 @@
 #include "ConfigManager.h"
 #include "DeprecationHelper.h"
 #include "KeyboardShortcuts.h"
+#include "HoverHelp.h"
 #include "SimpleTextFloat.h"
 
 namespace
@@ -513,7 +514,9 @@ void Fader::updateTextFloat()
 
 void Fader::modelValueChanged()
 {
-	setToolTip(getModelValueAsDbString());
+	setToolTip(HoverHelp::tip(getModelValueAsDbString(),
+		tr("Sets the volume level. 0 dB leaves it unchanged; keep the meter next to it out of the red to avoid clipping.")
+		+ ' ' + HoverHelp::faderUsage()));
 }
 
 QString Fader::getModelValueAsDbString() const

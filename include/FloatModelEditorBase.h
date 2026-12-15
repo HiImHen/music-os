@@ -89,6 +89,18 @@ public:
 	 */
 	void unsetToolTip() { m_staticToolTip.reset(); }
 
+	/**
+	 * @brief Sets a beginner-friendly description shown below the value while hovering.
+	 *
+	 * If no help text is set, a description is looked up from the control's name
+	 * (see @ref HoverHelp::describeParameter). Pass a single space to show only
+	 * the mouse usage hint.
+	 */
+	void setHelpText(const QString& help) { m_helpText = help; }
+
+	//! @returns the description shown while hovering (explicit or looked up by name)
+	QString helpText() const;
+
 signals:
 	void sliderPressed();
 	void sliderReleased();
@@ -223,6 +235,11 @@ private:
 	DirectionOfManipulation m_directionOfManipulation;
 
 	std::optional<QString> m_staticToolTip;
+
+	QString m_helpText;
+
+	//! Floating text for the current value, plus help text while merely hovering
+	QString floatingText(const QString& currentValue) const;
 
 	static SimpleTextFloat* s_textFloat;
 };

@@ -47,6 +47,8 @@
 #include "Metronome.h"
 #include "MixerView.h"
 #include "GuiApplication.h"
+#include "HoverHelp.h"
+#include "KeyboardShortcuts.h"
 #include "ImportFilter.h"
 #include "InstrumentTrackView.h"
 #include "InstrumentTrackWindow.h"
@@ -109,29 +111,34 @@ MainWindow::MainWindow() :
 	bool sideBarOnRight = confMgr->value("ui", "sidebaronright").toInt();
 
 	emit initProgress(tr("Preparing plugin browser"));
-	sideBar->appendTab( new PluginBrowser( splitter ) );
+	sideBar->appendTab(new PluginBrowser(splitter), tr("All the instruments you can play. Drag one into the Song Editor or Pattern Editor to add it as a new track."));
 	emit initProgress(tr("Preparing file browsers"));
 
 	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Favorites, ConfigManager::inst()->favoriteItems().join("*"), FileItem::defaultFilters(), "My Favorites",
-		embed::getIconPixmap("star").transformed(QTransform().rotate(90)), splitter, false, "", ""));
+		embed::getIconPixmap("star").transformed(QTransform().rotate(90)), splitter, false, "", ""),
+		tr("Files and folders you marked as favourites. Right-click any file in the other browsers to add it here."));
 
 	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Normal,
 		confMgr->userProjectsDir() + "*" + confMgr->factoryProjectsDir(), "*.mmp *.mmpz *.xml *.mid *.mpt",
 		tr("My Projects"), embed::getIconPixmap("project_file").transformed(QTransform().rotate(90)), splitter, false,
-		confMgr->userProjectsDir(), confMgr->factoryProjectsDir()));
+		confMgr->userProjectsDir(), confMgr->factoryProjectsDir()),
+		tr("Your saved songs plus demo projects. Double-click one to open it; the demos are great for learning how songs are built."));
 
 	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Normal,
 		confMgr->userSamplesDir() + "*" + confMgr->factorySamplesDir(), FileItem::defaultFilters(), tr("My Samples"),
 		embed::getIconPixmap("sample_file").transformed(QTransform().rotate(90)), splitter, false,
-		confMgr->userSamplesDir(), confMgr->factorySamplesDir()));
+		confMgr->userSamplesDir(), confMgr->factorySamplesDir()),
+		tr("Drum hits, loops and other sounds. Click a file to preview it, then drag it onto a track or into the Pattern Editor."));
 
 	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Normal,
 		confMgr->userPresetsDir() + "*" + confMgr->factoryPresetsDir(), "*.xpf *.cs.xml *.xiz *.lv2", tr("My Presets"),
 		embed::getIconPixmap("preset_file").transformed(QTransform().rotate(90)), splitter, false,
-		confMgr->userPresetsDir(), confMgr->factoryPresetsDir()));
+		confMgr->userPresetsDir(), confMgr->factoryPresetsDir()),
+		tr("Ready-made instrument sounds. Drag a preset onto a track or into an editor to use it."));
 
 	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Normal, QDir::homePath(), FileItem::defaultFilters(),
-		tr("My Home"), embed::getIconPixmap("home").transformed(QTransform().rotate(90)), splitter, false));
+		tr("My Home"), embed::getIconPixmap("home").transformed(QTransform().rotate(90)), splitter, false),
+		tr("Browse your user folder to find your own samples and projects."));
 
 	QStringList root_paths;
 	QString title = tr("Root Directory");
@@ -154,7 +161,8 @@ MainWindow::MainWindow() :
 #endif
 
 	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Normal, root_paths.join("*"), FileItem::defaultFilters(), title,
-		embed::getIconPixmap("computer").transformed(QTransform().rotate(90)), splitter, dirs_as_items));
+		embed::getIconPixmap("computer").transformed(QTransform().rotate(90)), splitter, dirs_as_items),
+		tr("Browse all drives on this computer."));
 
 	m_workspace = new MovableQMdiArea(splitter);
 
@@ -390,30 +398,30 @@ void MainWindow::finalize()
 
 	// create tool-buttons
 	auto project_new = new ToolButton(
-		embed::getIconPixmap("project_new"), tr("Create new project"), this, SLOT(createNewProject()), m_toolBar);
+		embed::getIconPixmap("project_new"), HoverHelp::tip(tr("Create new project"), tr("Starts a fresh, empty song. You will be asked to save the current one first if it has changes.")), this, SLOT(createNewProject()), m_toolBar);
 
 	auto project_new_from_template = new ToolButton(embed::getIconPixmap("project_new_from_template"),
-		tr("Create new project from template"), this, SLOT(emptySlot()), m_toolBar);
+		HoverHelp::tip(tr("Create new project from template"), tr("Click to pick a ready-made starting point (instruments and tracks already set up) instead of a blank song.")), this, SLOT(emptySlot()), m_toolBar);
 	project_new_from_template->setMenu( templates_menu );
 	project_new_from_template->setPopupMode( ToolButton::InstantPopup );
 
 	auto project_open = new ToolButton(
-		embed::getIconPixmap("project_open"), tr("Open existing project"), this, SLOT(openProject()), m_toolBar);
+		embed::getIconPixmap("project_open"), HoverHelp::tip(tr("Open existing project"), tr("Opens a song you saved before (.mmpz or .mmp file).")), this, SLOT(openProject()), m_toolBar);
 
 	auto project_open_recent = new ToolButton(embed::getIconPixmap("project_open_recent"),
-		tr("Recently opened projects"), this, SLOT(emptySlot()), m_toolBar);
+		HoverHelp::tip(tr("Recently opened projects"), tr("Click to see a list of songs you worked on recently and reopen one.")), this, SLOT(emptySlot()), m_toolBar);
 	project_open_recent->setMenu( new RecentProjectsMenu(this) );
 	project_open_recent->setPopupMode( ToolButton::InstantPopup );
 
 	auto project_save = new ToolButton(
-		embed::getIconPixmap("project_save"), tr("Save current project"), this, SLOT(saveProject()), m_toolBar);
+		embed::getIconPixmap("project_save"), HoverHelp::tip(tr("Save current project") + " (" + UI_CTRL_KEY + "+S)", tr("Saves your song so you can come back to it later. Save often!")), this, SLOT(saveProject()), m_toolBar);
 
 	auto project_export = new ToolButton(
-		embed::getIconPixmap("project_export"), tr("Export current project"), this, SLOT(onExportProject()), m_toolBar);
+		embed::getIconPixmap("project_export"), HoverHelp::tip(tr("Export current project"), tr("Renders your song to an audio file (WAV, MP3, FLAC, OGG) that you can play anywhere or share.")), this, SLOT(onExportProject()), m_toolBar);
 
 	m_metronomeToggle = new ToolButton(
 				embed::getIconPixmap( "metronome" ),
-				tr( "Metronome" ),
+				HoverHelp::tip(tr("Metronome"), tr("Turns the click track on or off. It ticks on every beat while playing, to help you keep time when recording.")),
 				this, SLOT(onToggleMetronome()),
 							m_toolBar );
 	m_metronomeToggle->setCheckable(true);
@@ -430,32 +438,32 @@ void MainWindow::finalize()
 
 
 	// window-toolbar
-	auto song_editor_window = new ToolButton(embed::getIconPixmap("songeditor"), tr("Song Editor") + " (Ctrl+1)", this,
+	auto song_editor_window = new ToolButton(embed::getIconPixmap("songeditor"), HoverHelp::tip(tr("Song Editor") + " (Ctrl+1)", tr("Shows or hides the Song Editor: the main timeline where you arrange tracks and clips into a full song.")), this,
 		SLOT(toggleSongEditorWin()), m_toolBar);
 	song_editor_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_1));
 
 	auto pattern_editor_window = new ToolButton(embed::getIconPixmap("pattern_track_btn"),
-		tr("Pattern Editor") + " (Ctrl+2)", this, SLOT(togglePatternEditorWin()), m_toolBar);
+		HoverHelp::tip(tr("Pattern Editor") + " (Ctrl+2)", tr("Shows or hides the Pattern Editor: a step sequencer for building drum beats and loops by clicking steps on and off.")), this, SLOT(togglePatternEditorWin()), m_toolBar);
 	pattern_editor_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_2));
 
 	auto piano_roll_window = new ToolButton(
-		embed::getIconPixmap("piano"), tr("Piano Roll") + " (Ctrl+3)", this, SLOT(togglePianoRollWin()), m_toolBar);
+		embed::getIconPixmap("piano"), HoverHelp::tip(tr("Piano Roll") + " (Ctrl+3)", tr("Shows or hides the Piano Roll, where you draw and edit the notes of a melody or chord clip. Double-click a clip to open it here.")), this, SLOT(togglePianoRollWin()), m_toolBar);
 	piano_roll_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_3));
 
 	auto automation_editor_window = new ToolButton(embed::getIconPixmap("automation"),
-		tr("Automation Editor") + " (Ctrl+4)", this, SLOT(toggleAutomationEditorWin()), m_toolBar);
+		HoverHelp::tip(tr("Automation Editor") + " (Ctrl+4)", tr("Shows or hides the Automation Editor, where you draw how a knob changes over time (e.g. a filter sweep or volume fade).")), this, SLOT(toggleAutomationEditorWin()), m_toolBar);
 	automation_editor_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_4));
 
 	auto mixer_window = new ToolButton(
-		embed::getIconPixmap("mixer"), tr("Mixer") + " (Ctrl+5)", this, SLOT(toggleMixerWin()), m_toolBar);
+		embed::getIconPixmap("mixer"), HoverHelp::tip(tr("Mixer") + " (Ctrl+5)", tr("Shows or hides the Mixer, where you balance track volumes, add effects to channels and send everything to the Master output.")), this, SLOT(toggleMixerWin()), m_toolBar);
 	mixer_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_5));
 
 	auto controllers_window = new ToolButton(embed::getIconPixmap("controller"),
-		tr("Show/hide controller rack") + " (Ctrl+6)", this, SLOT(toggleControllerRack()), m_toolBar);
+		HoverHelp::tip(tr("Show/hide controller rack") + " (Ctrl+6)", tr("Controllers (like LFOs) move knobs automatically. Add one here, then right-click any knob and choose Connect to controller.")), this, SLOT(toggleControllerRack()), m_toolBar);
 	controllers_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_6));
 
 	auto project_notes_window = new ToolButton(embed::getIconPixmap("project_notes"),
-		tr("Show/hide project notes") + " (Ctrl+7)", this, SLOT(toggleProjectNotesWin()), m_toolBar);
+		HoverHelp::tip(tr("Show/hide project notes") + " (Ctrl+7)", tr("A notepad saved inside your project, for lyrics, ideas or reminders.")), this, SLOT(toggleProjectNotesWin()), m_toolBar);
 	project_notes_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_7));
 
 	m_toolBarLayout->addWidget( song_editor_window, 1, 1 );

@@ -44,7 +44,8 @@ public:
 	SideBar( Qt::Orientation _orientation, QWidget * _parent );
 	~SideBar() override = default;
 
-	void appendTab( SideBarWidget * _sbw );
+	//! @param help optional description shown when hovering over the tab button
+	void appendTab(SideBarWidget* _sbw, const QString& help = QString());
 
 
 private slots:
