@@ -25,6 +25,8 @@
 
 
 #include <QHBoxLayout>
+
+#include "HoverHelp.h"
 #include <QLabel>
 #include <QVBoxLayout>
 
@@ -51,7 +53,7 @@ MeterDialog::MeterDialog( QWidget * _parent, bool _simple ) :
 
 
 	m_numerator = new LcdSpinBox( 2, num, tr( "Meter Numerator" ) );
-	m_numerator->setToolTip(tr("Meter numerator"));
+	m_numerator->setToolTip(HoverHelp::tip(tr("Meter numerator"), tr("Time signature, top number: how many beats are in each bar. 4 is by far the most common (4/4).")));
 
 	num_layout->addWidget( m_numerator );
 
@@ -70,7 +72,7 @@ MeterDialog::MeterDialog( QWidget * _parent, bool _simple ) :
 	den_layout->setContentsMargins(0, 0, 0, 0);
 
 	m_denominator = new LcdSpinBox( 2, den, tr( "Meter Denominator" ) );
-	m_denominator->setToolTip(tr("Meter denominator"));
+	m_denominator->setToolTip(HoverHelp::tip(tr("Meter denominator"), tr("Time signature, bottom number: which note value counts as one beat. 4 means a quarter note.")));
 	if( _simple )
 	{
 		m_denominator->setLabel( tr( "TIME SIG" ) );

@@ -23,6 +23,8 @@
  */
 
 #include <QStyleOptionToolButton>
+
+#include "HoverHelp.h"
 #include <QStylePainter>
 #include <QToolButton>
 
@@ -101,7 +103,7 @@ SideBar::SideBar( Qt::Orientation _orientation, QWidget * _parent ) :
 
 
 
-void SideBar::appendTab( SideBarWidget *widget )
+void SideBar::appendTab(SideBarWidget* widget, const QString& help)
 {
 	auto button = new SideBarButton(orientation(), this);
 	button->setText( " " + widget->title() );
@@ -115,7 +117,7 @@ void SideBar::appendTab( SideBarWidget *widget )
 	widget->hide();
 	widget->setMinimumWidth( 200 );
 
-	button->setToolTip(widget->title());
+	button->setToolTip(HoverHelp::tip(widget->title(), help));
 
 	connect(widget, &SideBarWidget::closeButtonClicked,
 		[=]() { button->click(); });

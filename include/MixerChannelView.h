@@ -103,6 +103,8 @@ private:
 	QString elideName(const QString& name);
 	MixerChannel* mixerChannel() const;
 	auto isMasterChannel() const -> bool { return m_channelIndex == 0; }
+	//! Hover description of the channel strip
+	QString channelToolTip(const QString& name) const;
 
 private:
 	SendButtonIndicator* m_sendButton;
