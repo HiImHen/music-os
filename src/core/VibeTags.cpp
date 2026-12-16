@@ -46,7 +46,7 @@ QRegularExpression wildcardRegex(const QString& pattern)
 
 constexpr auto UserFileHeader = "# Music OS - your own vibe tags. One line per file: <path> = tag, tag\n"
 								"# Edit freely, or right-click a file in the browser and choose \"Tag vibes...\".\n";
-}
+} // namespace
 
 QString VibeTagIndex::normalize(const QString& s)
 {
@@ -94,7 +94,8 @@ void VibeTagIndex::parse(const QString& text)
 		const auto tags = splitTags(line.mid(eq + 1));
 		if (pattern.isEmpty() || tags.isEmpty()) { continue; }
 
-		if (pattern.endsWith("/*")) { pattern.chop(1); }
+		// "folder/" followed by a lone wildcard is the same as "folder/"
+		if (pattern.size() > 1 && pattern.endsWith(QChar{'*'}) && pattern.at(pattern.size() - 2) == QChar{'/'}) { pattern.chop(1); }
 		if (pattern.startsWith("./")) { pattern = pattern.mid(2); }
 
 		auto rule = Rule{};
@@ -108,7 +109,7 @@ void VibeTagIndex::parse(const QString& text)
 		}
 		else if (pattern.contains('*') || pattern.contains('?'))
 		{
-			const auto anchored = pattern.startsWith('/') || pattern.contains(':') ? pattern : "*/" + pattern;
+			const auto anchored = pattern.startsWith('/') || pattern.contains(':') ? pattern : QString{QChar{'*'}} + '/' + pattern;
 			rule.regex = wildcardRegex(anchored);
 			m_wildcardRules.push_back(rule);
 		}

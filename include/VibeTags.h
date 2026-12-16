@@ -44,7 +44,7 @@ namespace lmms {
 //!     samples/drums/kick_*.ogg               = kick
 //!     C:/Users/me/Samples/MyPad.wav          = dreamy
 //!
-//! A pattern ending in "/" (or "/*") is a folder rule and tags everything below that folder.
+//! A pattern ending in "/" (or "/" plus "*") is a folder rule and tags everything below that folder.
 //! Relative patterns match the end of a path, so "presets/X/Y.xpf" matches wherever the
 //! factory data folder is installed. Patterns may use * and ? wildcards.
 class LMMS_EXPORT VibeTagIndex
