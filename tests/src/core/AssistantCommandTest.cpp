@@ -84,6 +84,14 @@ private slots:
 		QCOMPARE(c.target, QString("master"));
 		QCOMPARE(effectPluginFor(c.plugin), QString("compressor"));
 
+		QCOMPARE(effectSettingsFor(c.plugin).size(), 1);
+		QCOMPARE(effectSettingsFor(c.plugin).front().first, QString("limiter"));
+
+		c = single("add a high pass filter to the bass");
+		QCOMPARE(effectPluginFor(c.plugin), QString("dualfilter"));
+		QVERIFY(effectSettingsFor(c.plugin).contains(qMakePair(QString("filter1"), QString("1"))));
+		QVERIFY(effectSettingsFor("reverb").isEmpty());
+
 		c = single("slap some delay on lead");
 		QCOMPARE(effectPluginFor(c.plugin), QString("delay"));
 		QCOMPARE(c.target, QString("lead"));

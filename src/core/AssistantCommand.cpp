@@ -484,6 +484,28 @@ QString effectPluginFor(const QString& spoken)
 }
 
 
+QList<QPair<QString, QString>> effectSettingsFor(const QString& spoken)
+{
+	QString key = spoken.toLower();
+	key.replace(QRegularExpression(R"([^a-z0-9 ]+)"), " ");
+	key = cleanPhrase(key.simplified());
+	key.remove(re(R"(\s+(?:effect|plugin|fx|filter)$)"));
+	key = key.simplified();
+
+	if (key == "limiter") { return {{"limiter", "1"}}; }
+	// Dual Filter: use only filter 1 (mix -1), switched to the requested type
+	if (key == "high pass" || key == "highpass" || key == "hi pass")
+	{
+		return {{"filter1", "1"}, {"cut1", "120"}, {"enabled2", "0"}, {"mix", "-1"}};
+	}
+	if (key == "low pass" || key == "lowpass" || key == "lo pass")
+	{
+		return {{"filter1", "0"}, {"cut1", "5000"}, {"enabled2", "0"}, {"mix", "-1"}};
+	}
+	return {};
+}
+
+
 QString instrumentPluginFor(const QString& spoken)
 {
 	static const QHash<QString, QString> aliases = {

@@ -91,7 +91,7 @@ private:
 
 	void run(const std::vector<assistant::Command>& commands);
 	bool runOne(const assistant::Command& command, QString& outcome);
-	void askLanguageModel(const QString& text);
+	void askLanguageModel(const QString& text, const assistant::ParseResult& fallback);
 	void setBusy(bool busy);
 	QString projectSummary() const;
 	QString helpText() const;

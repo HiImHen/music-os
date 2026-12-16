@@ -27,10 +27,13 @@
 #include <algorithm>
 #include <cmath>
 
+#include <QDomDocument>
+#include <QDomElement>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
+#include <QScopeGuard>
 
 #ifdef LMMS_HAVE_QT_NETWORK
 #include <QNetworkAccessManager>
@@ -40,6 +43,7 @@
 
 #include "ConfigManager.h"
 #include "Effect.h"
+#include "EffectControls.h"
 #include "EffectChain.h"
 #include "Engine.h"
 #include "GuiApplication.h"
@@ -168,7 +172,7 @@ void AssistantController::submit(const QString& text)
 
 	if (aiEnabled())
 	{
-		askLanguageModel(request);
+		askLanguageModel(request, parsed);
 		return;
 	}
 
@@ -265,24 +269,35 @@ bool AssistantController::runOne(const Command& c, QString& outcome)
 		const auto target = resolveTarget(c.target, error);
 		if (!target) { outcome = error; return false; }
 
+		// Check the effect exists before touching the track's routing
+		QString displayName;
+		const QString addKey = c.action == Action::AddEffect ? effectKeyFor(c.plugin, &displayName) : QString();
+		if (c.action == Action::AddEffect && addKey.isEmpty())
+		{
+			outcome = tr("I couldn't find an effect called \"%1\".").arg(c.plugin);
+			return false;
+		}
+
 		QString channelLabel;
 		EffectChain* chain = effectChainFor(*target, c.action == Action::AddEffect, channelLabel, error);
 		if (!chain) { outcome = error; return false; }
 
 		if (c.action == Action::AddEffect)
 		{
-			QString displayName;
-			const QString key = effectKeyFor(c.plugin, &displayName);
-			if (key.isEmpty())
-			{
-				outcome = tr("I couldn't find an effect called \"%1\".").arg(c.plugin);
-				return false;
-			}
-			Effect* effect = Effect::instantiate(key, chain, nullptr);
+			Effect* effect = Effect::instantiate(addKey, chain, nullptr);
 			if (!effect)
 			{
 				outcome = tr("The %1 effect isn't available in this build.").arg(displayName);
 				return false;
+			}
+			// Apply what the name implies (limiter mode, high-pass, ...) through the plugin's own saved settings
+			if (const auto settings = assistant::effectSettingsFor(c.plugin); !settings.isEmpty() && effect->controls())
+			{
+				QDomDocument doc;
+				QDomElement root = doc.createElement("assistant");
+				QDomElement element = effect->controls()->saveState(doc, root);
+				for (const auto& [attribute, value] : settings) { element.setAttribute(attribute, value); }
+				effect->controls()->restoreState(element);
 			}
 			chain->appendEffect(effect);
 			outcome = tr("Added %1 to %2.").arg(displayName, channelLabel);
@@ -655,7 +670,7 @@ QString AssistantController::helpText() const
 }
 
 
-void AssistantController::askLanguageModel(const QString& text)
+void AssistantController::askLanguageModel(const QString& text, const assistant::ParseResult& fallback)
 {
 #ifdef LMMS_HAVE_QT_NETWORK
 	QStringList effectNames;
@@ -696,13 +711,22 @@ void AssistantController::askLanguageModel(const QString& text)
 	setBusy(true);
 	emit entry(Role::Info, tr("Thinking with %1...").arg(ollamaModel()));
 	QNetworkReply* reply = m_network->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
-	connect(reply, &QNetworkReply::finished, this, [this, reply] {
+	connect(reply, &QNetworkReply::finished, this, [this, reply, fallback] {
 		reply->deleteLater();
 		setBusy(false);
+
+		// If the AI can't help, still do the parts the built-in rules understood
+		auto runFallback = [this, &fallback] {
+			if (fallback.commands.empty()) { return; }
+			emit entry(Role::Info, tr("Doing the parts I understood without the AI:"));
+			run(fallback.commands);
+			for (const auto& part : fallback.unparsed) { emit entry(Role::Problem, tr("Skipped \"%1\".").arg(part)); }
+		};
 
 		const QByteArray data = reply->readAll();
 		if (reply->error() != QNetworkReply::NoError)
 		{
+			const auto runFallbackLater = qScopeGuard(runFallback);
 			if (reply->error() == QNetworkReply::ConnectionRefusedError || reply->error() == QNetworkReply::HostNotFoundError)
 			{
 				emit entry(Role::Problem, tr("I couldn't reach the local AI at %1. Install Ollama from ollama.com, run "
@@ -727,6 +751,7 @@ void AssistantController::askLanguageModel(const QString& text)
 		if (!error.isEmpty())
 		{
 			emit entry(Role::Problem, tr("The local AI gave an answer I couldn't read. Try rephrasing."));
+			runFallback();
 			return;
 		}
 		if (!parsed.reply.isEmpty()) { emit entry(Role::Info, parsed.reply); }
@@ -738,6 +763,7 @@ void AssistantController::askLanguageModel(const QString& text)
 	});
 #else
 	Q_UNUSED(text)
+	Q_UNUSED(fallback)
 	emit entry(Role::Problem, tr("This build has no local AI support. Simple commands still work; type \"help\"."));
 #endif
 }

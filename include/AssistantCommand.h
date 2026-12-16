@@ -28,6 +28,8 @@
 
 #include <QByteArray>
 #include <QJsonObject>
+#include <QList>
+#include <QPair>
 #include <QString>
 #include <QStringList>
 
@@ -114,6 +116,10 @@ LMMS_EXPORT QString describe(const Command& command);
 //! Map a spoken effect name ("reverb", "echo", "eq") to an LMMS effect plugin key.
 //! Returns an empty string when there is no alias; callers then try the plugin list itself.
 LMMS_EXPORT QString effectPluginFor(const QString& spoken);
+
+//! Effect settings implied by the spoken name, as (saved attribute, value) pairs.
+//! E.g. "limiter" turns on the Compressor's limiter mode, "high pass" sets the Dual Filter to high-pass.
+LMMS_EXPORT QList<QPair<QString, QString>> effectSettingsFor(const QString& spoken);
 
 //! Map a spoken instrument name ("303", "kick", "synth") to an LMMS instrument plugin key.
 LMMS_EXPORT QString instrumentPluginFor(const QString& spoken);
