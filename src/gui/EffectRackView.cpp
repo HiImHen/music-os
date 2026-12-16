@@ -272,6 +272,8 @@ void EffectRackView::modelChanged()
 	//clearViews();
 	m_effectsGroupBox->setModel( &fxChain()->m_enabledModel );
 	connect( fxChain(), SIGNAL(aboutToClear()), this, SLOT(clearViews()));
+	// Keep the rack in sync when effects are added or removed from outside the rack (e.g. by the assistant)
+	connect(fxChain(), SIGNAL(dataChanged()), this, SLOT(update()), Qt::UniqueConnection);
 	update();
 }
 

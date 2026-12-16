@@ -38,6 +38,7 @@
 #include "PatternEditor.h"
 #include "PianoRoll.h"
 #include "ProjectNotes.h"
+#include "AssistantView.h"
 #include "SongEditor.h"
 
 #include <QApplication>
@@ -194,6 +195,9 @@ GuiApplication::GuiApplication()
 
 	splashScreen.finish(m_mainWindow);
 	m_mainWindow->finalize();
+
+	// Music OS assistant (menu bar "Assistant", Ctrl+K). Created after the menus exist.
+	new AssistantView;
 
 	m_loadingProgressLabel = nullptr;
 }
