@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<!DOCTYPE lmms-project>
+<lmms-project type="song" version="1.0" creator="LMMS" creatorversion="1.2.0">
+  <head timesig_denominator="4" bpm="78" masterpitch="0" mastervol="100" timesig_numerator="4"/>
+  <song>
+    <trackcontainer visible="1" width="600" height="300" type="song" x="6" y="5" maximized="0" minimized="0">
+      <track type="1" muted="0" name="Lo-fi Chill beat" solo="0">
+        <bbtrack>
+          <trackcontainer visible="1" width="580" height="300" type="bbtrackcontainer" x="610" y="5" maximized="0" minimized="0">
+            <track type="0" muted="0" name="kick_pillow" solo="0">
+              <instrumenttrack pitch="0" vol="50" mixch="0" pan="0" basenote="57" usemasterpitch="1" pitchrange="1">
+                <instrument name="audiofileprocessor">
+                  <audiofileprocessor interp="1" reversed="0" looped="0" sframe="0" lframe="0" eframe="1" src="groove-kits/lofi/kick_pillow.ogg" amp="100" stutter="0"/>
+                </instrument>
+                <eldata fwet="0" ftype="0" fres="0.5" fcut="14000"><elvol lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/><elcut lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/><elres lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/></eldata>
+                <chordcreator chordrange="1" chord="0" chord-enabled="0"/>
+                <arpeggiator arpdir="0" arpgate="100" arptime_denominator="4" syncmode="0" arp-enabled="0" arprange="1" arptime_numerator="4" arpmode="0" arp="0" arptime="100"/>
+                <midiport inputchannel="0" fixedinputvelocity="-1" outputcontroller="0" outputchannel="1" fixedoutputvelocity="-1" readable="0" fixedoutputnote="-1" outputprogram="1" writable="0" basevelocity="127" inputcontroller="0"/>
+                <fxchain numofeffects="0" enabled="0"/>
+              </instrumenttrack>
+              <pattern type="0" muted="0" steps="32" name="kick_pillow" pos="0" len="384">
+                <note len="-192" key="57" vol="79" pos="0" pan="0"/><note len="-192" key="57" vol="79" pos="120" pan="0"/><note len="-192" key="57" vol="79" pos="192" pan="0"/><note len="-192" key="57" vol="47" pos="276" pan="0"/><note len="-192" key="57" vol="79" pos="312" pan="0"/>
+              </pattern>
+            </track>
+            <track type="0" muted="0" name="snare_soft" solo="0">
+              <instrumenttrack pitch="0" vol="42" mixch="0" pan="0" basenote="57" usemasterpitch="1" pitchrange="1">
+                <instrument name="audiofileprocessor">
+                  <audiofileprocessor interp="1" reversed="0" looped="0" sframe="0" lframe="0" eframe="1" src="groove-kits/lofi/snare_soft.ogg" amp="100" stutter="0"/>
+                </instrument>
+                <eldata fwet="0" ftype="0" fres="0.5" fcut="14000"><elvol lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/><elcut lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/><elres lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/></eldata>
+                <chordcreator chordrange="1" chord="0" chord-enabled="0"/>
+                <arpeggiator arpdir="0" arpgate="100" arptime_denominator="4" syncmode="0" arp-enabled="0" arprange="1" arptime_numerator="4" arpmode="0" arp="0" arptime="100"/>
+                <midiport inputchannel="0" fixedinputvelocity="-1" outputcontroller="0" outputchannel="1" fixedoutputvelocity="-1" readable="0" fixedoutputnote="-1" outputprogram="1" writable="0" basevelocity="127" inputcontroller="0"/>
+                <fxchain numofeffects="0" enabled="0"/>
+              </instrumenttrack>
+              <pattern type="0" muted="0" steps="32" name="snare_soft" pos="0" len="384">
+                <note len="-192" key="57" vol="79" pos="48" pan="0"/><note len="-192" key="57" vol="79" pos="144" pan="0"/><note len="-192" key="57" vol="79" pos="240" pan="0"/><note len="-192" key="57" vol="79" pos="336" pan="0"/>
+              </pattern>
+            </track>
+            <track type="0" muted="0" name="rim_click" solo="0">
+              <instrumenttrack pitch="0" vol="35" mixch="0" pan="0" basenote="57" usemasterpitch="1" pitchrange="1">
+                <instrument name="audiofileprocessor">
+                  <audiofileprocessor interp="1" reversed="0" looped="0" sframe="0" lframe="0" eframe="1" src="groove-kits/lofi/rim_click.ogg" amp="100" stutter="0"/>
+                </instrument>
+                <eldata fwet="0" ftype="0" fres="0.5" fcut="14000"><elvol lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/><elcut lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/><elres lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/></eldata>
+                <chordcreator chordrange="1" chord="0" chord-enabled="0"/>
+                <arpeggiator arpdir="0" arpgate="100" arptime_denominator="4" syncmode="0" arp-enabled="0" arprange="1" arptime_numerator="4" arpmode="0" arp="0" arptime="100"/>
+                <midiport inputchannel="0" fixedinputvelocity="-1" outputcontroller="0" outputchannel="1" fixedoutputvelocity="-1" readable="0" fixedoutputnote="-1" outputprogram="1" writable="0" basevelocity="127" inputcontroller="0"/>
+                <fxchain numofeffects="0" enabled="0"/>
+              </instrumenttrack>
+              <pattern type="0" muted="0" steps="32" name="rim_click" pos="0" len="384">
+                <note len="-192" key="57" vol="47" pos="168" pan="0"/><note len="-192" key="57" vol="47" pos="324" pan="0"/>
+              </pattern>
+            </track>
+            <track type="0" muted="0" name="hat_muted" solo="0">
+              <instrumenttrack pitch="0" vol="28" mixch="0" pan="0" basenote="57" usemasterpitch="1" pitchrange="1">
+                <instrument name="audiofileprocessor">
+                  <audiofileprocessor interp="1" reversed="0" looped="0" sframe="0" lframe="0" eframe="1" src="groove-kits/lofi/hat_muted.ogg" amp="100" stutter="0"/>
+                </instrument>
+                <eldata fwet="0" ftype="0" fres="0.5" fcut="14000"><elvol lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/><elcut lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/><elres lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/></eldata>
+                <chordcreator chordrange="1" chord="0" chord-enabled="0"/>
+                <arpeggiator arpdir="0" arpgate="100" arptime_denominator="4" syncmode="0" arp-enabled="0" arprange="1" arptime_numerator="4" arpmode="0" arp="0" arptime="100"/>
+                <midiport inputchannel="0" fixedinputvelocity="-1" outputcontroller="0" outputchannel="1" fixedoutputvelocity="-1" readable="0" fixedoutputnote="-1" outputprogram="1" writable="0" basevelocity="127" inputcontroller="0"/>
+                <fxchain numofeffects="0" enabled="0"/>
+              </instrumenttrack>
+              <pattern type="0" muted="0" steps="32" name="hat_muted" pos="0" len="384">
+                <note len="-192" key="57" vol="79" pos="0" pan="0"/><note len="-192" key="57" vol="47" pos="24" pan="0"/><note len="-192" key="57" vol="79" pos="48" pan="0"/><note len="-192" key="57" vol="47" pos="72" pan="0"/><note len="-192" key="57" vol="79" pos="96" pan="0"/><note len="-192" key="57" vol="47" pos="120" pan="0"/><note len="-192" key="57" vol="79" pos="144" pan="0"/><note len="-192" key="57" vol="47" pos="156" pan="0"/><note len="-192" key="57" vol="47" pos="168" pan="0"/><note len="-192" key="57" vol="79" pos="192" pan="0"/><note len="-192" key="57" vol="47" pos="216" pan="0"/><note len="-192" key="57" vol="79" pos="240" pan="0"/><note len="-192" key="57" vol="47" pos="264" pan="0"/><note len="-192" key="57" vol="79" pos="288" pan="0"/><note len="-192" key="57" vol="47" pos="312" pan="0"/><note len="-192" key="57" vol="79" pos="336" pan="0"/><note len="-192" key="57" vol="47" pos="360" pan="0"/>
+              </pattern>
+            </track>
+            <track type="0" muted="0" name="shaker_soft" solo="0">
+              <instrumenttrack pitch="0" vol="25" mixch="0" pan="0" basenote="57" usemasterpitch="1" pitchrange="1">
+                <instrument name="audiofileprocessor">
+                  <audiofileprocessor interp="1" reversed="0" looped="0" sframe="0" lframe="0" eframe="1" src="groove-kits/lofi/shaker_soft.ogg" amp="100" stutter="0"/>
+                </instrument>
+                <eldata fwet="0" ftype="0" fres="0.5" fcut="14000"><elvol lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/><elcut lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/><elres lspd="0.1" ctlenvamt="0" lpdel="0" pdel="0" amt="0" hold="0.5" syncmode="0" userwavefile="" latt="0" sustain="0.5" lamt="0" lshp="0" lspd_denominator="4" lspd_numerator="4" x100="0" rel="0.1" dec="0.5" att="0"/></eldata>
+                <chordcreator chordrange="1" chord="0" chord-enabled="0"/>
+                <arpeggiator arpdir="0" arpgate="100" arptime_denominator="4" syncmode="0" arp-enabled="0" arprange="1" arptime_numerator="4" arpmode="0" arp="0" arptime="100"/>
+                <midiport inputchannel="0" fixedinputvelocity="-1" outputcontroller="0" outputchannel="1" fixedoutputvelocity="-1" readable="0" fixedoutputnote="-1" outputprogram="1" writable="0" basevelocity="127" inputcontroller="0"/>
+                <fxchain numofeffects="0" enabled="0"/>
+              </instrumenttrack>
+              <pattern type="0" muted="0" steps="32" name="shaker_soft" pos="0" len="384">
+                <note len="-192" key="57" vol="28" pos="24" pan="0"/><note len="-192" key="57" vol="28" pos="72" pan="0"/><note len="-192" key="57" vol="28" pos="120" pan="0"/><note len="-192" key="57" vol="28" pos="168" pan="0"/><note len="-192" key="57" vol="28" pos="216" pan="0"/><note len="-192" key="57" vol="28" pos="264" pan="0"/><note len="-192" key="57" vol="28" pos="312" pan="0"/><note len="-192" key="57" vol="28" pos="360" pan="0"/>
+              </pattern>
+            </track>
+          </trackcontainer>
+        </bbtrack>
+        <bbtco len="384" muted="0" name="Lo-fi Chill" usestyle="1" pos="0"/><bbtco len="384" muted="0" name="Lo-fi Chill" usestyle="1" pos="384"/><bbtco len="384" muted="0" name="Lo-fi Chill" usestyle="1" pos="768"/><bbtco len="384" muted="0" name="Lo-fi Chill" usestyle="1" pos="1152"/>
+      </track>
+    </trackcontainer>
+    <mixer visible="1" width="561" height="332" x="10" y="314" maximized="0" minimized="0">
+      <mixerchannel num="0" muted="0" volume="1" name="Master" soloed="0">
+        <fxchain numofeffects="0" enabled="0"/>
+      </mixerchannel>
+    </mixer>
+    <ControllerRackView visible="0" width="258" height="142" x="608" y="307" maximized="0" minimized="0"/>
+    <pianoroll visible="0" width="640" height="480" x="1" y="1" maximized="0" minimized="0"/>
+    <automationeditor visible="0" width="640" height="400" x="56" y="255" maximized="0" minimized="0"/>
+    <projectnotes visible="0" width="640" height="400" x="1" y="1" maximized="0" minimized="0"><![CDATA[<p><b>Lo-fi Chill</b> (78 BPM, Music OS Groove Kits)</p><p>Lazy, swung and soft. Pair it with a warm keys or pad preset.</p><p>Tip: velocities are already set for accents and ghost notes. Right-click a step to change its volume.</p>]]></projectnotes>
+    <timeline lp0pos="0" lp1pos="384" lpstate="1"/>
+    <controllers/>
+  </song>
+</lmms-project>

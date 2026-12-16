@@ -29,6 +29,9 @@
 #include <QObject>
 #include <QString>
 #include <future>
+#include <memory>
+
+#include "VibeTags.h"
 
 namespace lmms::gui {
 //! The `FileSearchJob` class allows for searching for files on the filesystem.
@@ -44,6 +47,7 @@ public:
 		QStringList paths;				 //! The list of paths to search recursively through.
 		QStringList extensions;			 //! The list of allowed extensions.
 		QFlags<QDir::Filter> dirFilters; //! The directory filter flag.
+		std::shared_ptr<const VibeTagIndex> vibes; //! Optional vibe tags: a token also matches a file tagged with it.
 	};
 
 	//! Create a search job with the given @p parent (if any).
@@ -72,10 +76,17 @@ signals:
 	//! Emitted when the search job has finished searching.
 	void finished();
 
+	//! Internal: raw results from the worker thread, tagged with the search they belong to.
+	//! Results from a cancelled search are dropped before reaching foundMatch().
+	void workerMatch(const QString& path, unsigned generation);
+	void workerStarted(unsigned generation);
+	void workerFinished(unsigned generation);
+
 private:
-	void runSearch(Task task);
+	void runSearch(Task task, unsigned generation);
 	std::future<void> m_task;
 	std::atomic_flag m_stop = ATOMIC_FLAG_INIT;
+	unsigned m_generation = 0; //!< Incremented for every new search (main thread only).
 };
 } // namespace lmms::gui
 

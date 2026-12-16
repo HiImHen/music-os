@@ -1,0 +1,1 @@
+INSTALL(FILES factory.vibes DESTINATION "${LMMS_DATA_DIR}/vibes")

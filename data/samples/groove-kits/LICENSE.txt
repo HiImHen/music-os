@@ -1,0 +1,11 @@
+Music OS Groove Kits and Groove Loops
+====================================
+
+Every sound in samples/groove-kits/ and samples/groove-loops/ was synthesised from
+scratch (oscillators, noise and filters) by tools/groove-kits/make_groove_kits.py.
+No third-party recordings or sample packs were used.
+
+License: CC0 1.0 Universal (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+You can use these sounds in any music, commercial or not, with no credit required.
