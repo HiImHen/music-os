@@ -301,6 +301,17 @@ set(QT_LIBRARIES
 	Qt${QT_VERSION_MAJOR}::Svg
 )
 
+# Optional: Qt Network lets the assistant talk to a local AI (Ollama). Without it the
+# assistant still works with its built-in commands.
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Network QUIET)
+if(TARGET Qt${QT_VERSION_MAJOR}::Network)
+	list(APPEND QT_LIBRARIES Qt${QT_VERSION_MAJOR}::Network)
+	set(LMMS_HAVE_QT_NETWORK TRUE)
+	message(STATUS "Assistant local AI support: enabled")
+else()
+	message(STATUS "Assistant local AI support: disabled (Qt Network not found)")
+endif()
+
 IF(LMMS_BUILD_LINUX AND WANT_VST AND NOT WANT_QT6)
     FIND_PACKAGE(Qt5 COMPONENTS X11Extras REQUIRED)
     LIST(APPEND QT_LIBRARIES Qt5::X11Extras)

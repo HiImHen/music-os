@@ -68,6 +68,9 @@ public:
 		return &m_audioBusHandle;
 	}
 
+	FloatModel* volumeModel() { return &m_volumeModel; }
+	FloatModel* panningModel() { return &m_panningModel; }
+
 	QString nodeName() const override
 	{
 		return "sampletrack";
