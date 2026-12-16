@@ -90,6 +90,7 @@ set(LMMS_SRCS
 	core/UpgradeExtendedNoteRange.cpp
 	core/Clip.cpp
 	core/ValueBuffer.cpp
+	core/VibeTags.cpp
 	core/VstSyncController.cpp
 	core/StepRecorder.cpp
 

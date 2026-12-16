@@ -29,7 +29,9 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QHBoxLayout>
+#include <QGridLayout>
 #include <QHeaderView>
+#include <QInputDialog>
 #include <QLineEdit>
 #include <QMdiArea>
 #include <QMdiSubWindow>
@@ -67,6 +69,7 @@
 #include "Song.h"
 #include "StringPairDrag.h"
 #include "TextFloat.h"
+#include "VibeTags.h"
 #include "ThreadPool.h"
 #include "Track.h"
 #include "embed.h"
@@ -108,9 +111,9 @@ FileBrowser::FileBrowser(Type type, const QString& directories, const QString& f
 	m_filterEdit->addAction(embed::getIconPixmap("zoom"), QLineEdit::LeadingPosition);
 
 	connect(m_filterEdit, &QLineEdit::textEdited, this, &FileBrowser::onSearch);
-	connect(&m_searchJob, &FileSearchJob::started, this, &FileBrowser::onSearchStarted, Qt::QueuedConnection);
-	connect(&m_searchJob, &FileSearchJob::finished, this, &FileBrowser::onSearchFinished, Qt::QueuedConnection);
-	connect(&m_searchJob, &FileSearchJob::foundMatch, this, &FileBrowser::onSearchMatch, Qt::QueuedConnection);
+	connect(&m_searchJob, &FileSearchJob::started, this, &FileBrowser::onSearchStarted);
+	connect(&m_searchJob, &FileSearchJob::finished, this, &FileBrowser::onSearchFinished);
+	connect(&m_searchJob, &FileSearchJob::foundMatch, this, &FileBrowser::onSearchMatch);
 
 	auto reload_btn = new QPushButton(embed::getIconPixmap("reload"), QString(), searchWidget);
 	reload_btn->setToolTip( tr( "Refresh list" ) );
@@ -121,6 +124,7 @@ FileBrowser::FileBrowser(Type type, const QString& directories, const QString& f
 	searchWidgetLayout->addWidget( reload_btn );
 
 	addContentWidget( searchWidget );
+	addVibeBar(searchWidget, searchWidgetLayout);
 
 	m_fileBrowserTreeWidget = new FileBrowserTreeWidget( contentParent() );
 	addContentWidget( m_fileBrowserTreeWidget );
@@ -215,6 +219,98 @@ void FileBrowser::restoreDirectoriesStates()
 	expandItems(m_savedExpandedDirs);
 }
 
+namespace {
+//! Colour for each vibe chip, so moods are recognisable at a glance.
+QColor vibeColor(const QString& vibe)
+{
+	static const auto s_colors = QHash<QString, QColor>{
+		{"warm", QColor{0xff, 0x9f, 0x43}}, {"dark", QColor{0x9b, 0x8c, 0xff}}, {"bright", QColor{0xff, 0xe0, 0x66}},
+		{"lofi", QColor{0xc8, 0xa9, 0x7e}}, {"punchy", QColor{0xff, 0x5c, 0x5c}}, {"groovy", QColor{0x4c, 0xe0, 0xb3}},
+		{"dreamy", QColor{0x7e, 0xc8, 0xff}}, {"hard", QColor{0xff, 0x4d, 0x9d}}, {"soft", QColor{0xb8, 0xe9, 0x86}},
+		{"retro", QColor{0xf7, 0x8f, 0xb3}}, {"chill", QColor{0x6e, 0xd3, 0xe0}}, {"weird", QColor{0xd0, 0x8c, 0xff}}};
+	return s_colors.value(VibeTagIndex::normalize(vibe), QColor{0xcc, 0xcc, 0xcc});
+}
+} // namespace
+
+void FileBrowser::addVibeBar(QWidget* searchWidget, QBoxLayout* searchLayout)
+{
+	m_vibeBar = new QWidget(contentParent());
+	auto grid = new QGridLayout(m_vibeBar);
+	grid->setContentsMargins(0, 3, 0, 3);
+	grid->setHorizontalSpacing(3);
+	grid->setVerticalSpacing(3);
+
+	const auto vibes = VibeTags::suggestedVibes();
+	constexpr int columns = 4;
+	for (int i = 0; i < vibes.size(); ++i)
+	{
+		const auto& vibe = vibes[i];
+		const auto color = vibeColor(vibe);
+		auto chip = new QPushButton(vibe, m_vibeBar);
+		chip->setCheckable(true);
+		chip->setFocusPolicy(Qt::NoFocus);
+		chip->setCursor(Qt::PointingHandCursor);
+		chip->setProperty("vibe", vibe);
+		chip->setToolTip(tr("Show sounds and presets that feel %1. Click more than one to combine vibes.")
+			.arg(vibe.toLower()));
+		chip->setStyleSheet(QString{
+			"QPushButton { color: %1; background: transparent; border: 1px solid %1; border-radius: 8px;"
+			" padding: 1px 4px; font-size: 8pt; min-height: 14px; }"
+			"QPushButton:hover { background: %2; }"
+			"QPushButton:checked { color: #15181c; background: %1; font-weight: bold; }"}
+			.arg(color.name(), QColor{color.red(), color.green(), color.blue(), 40}.name(QColor::HexArgb)));
+		connect(chip, &QPushButton::clicked, this, [this, vibe] { toggleVibe(vibe); });
+		grid->addWidget(chip, i / columns, i % columns);
+		m_vibeButtons.push_back(chip);
+	}
+	addContentWidget(m_vibeBar);
+
+	// A small toggle next to the search box shows or hides the vibe chips.
+	auto toggle = new QPushButton(QString{QChar{0x2726}}, searchWidget);
+	toggle->setCheckable(true);
+	toggle->setFixedWidth(24);
+	toggle->setToolTip(tr("Show or hide vibe filters (find sounds by mood, like warm, dark or lo-fi)"));
+	const auto visible = ConfigManager::inst()->value("ui", "vibefilters", "1").toInt() != 0;
+	toggle->setChecked(visible);
+	m_vibeBar->setVisible(visible);
+	connect(toggle, &QPushButton::toggled, this, [this](bool on) {
+		m_vibeBar->setVisible(on);
+		ConfigManager::inst()->setValue("ui", "vibefilters", on ? "1" : "0");
+	});
+	searchLayout->insertWidget(searchLayout->count() - 1, toggle);
+	searchLayout->insertSpacing(searchLayout->count() - 1, 3);
+
+	connect(m_filterEdit, &QLineEdit::textChanged, this, &FileBrowser::syncVibeButtons);
+}
+
+void FileBrowser::toggleVibe(const QString& vibe)
+{
+	const auto wanted = VibeTagIndex::normalize(vibe);
+	auto tokens = m_filterEdit->text().split(' ', Qt::SkipEmptyParts);
+	const auto before = tokens.size();
+	tokens.erase(std::remove_if(tokens.begin(), tokens.end(),
+					 [&](const QString& t) { return VibeTagIndex::normalize(t) == wanted; }),
+		tokens.end());
+	if (tokens.size() == before) { tokens.push_back(vibe.toLower()); }
+
+	const auto text = tokens.join(' ');
+	m_filterEdit->setText(text);
+	onSearch(text);
+}
+
+void FileBrowser::syncVibeButtons()
+{
+	QStringList active;
+	for (const auto& t : m_filterEdit->text().split(' ', Qt::SkipEmptyParts))
+	{
+		active.push_back(VibeTagIndex::normalize(t));
+	}
+	for (auto chip : m_vibeButtons)
+	{
+		chip->setChecked(active.contains(VibeTagIndex::normalize(chip->property("vibe").toString())));
+	}
+}
+
 void FileBrowser::onSearch(const QString& filter)
 {
 	if (filter.isEmpty())
@@ -235,7 +331,8 @@ void FileBrowser::onSearch(const QString& filter)
 	const auto searchTask = FileSearchJob::Task{.filter = filter,
 		.paths = directories,
 		.extensions = FileItem::defaultFilters().split(" "),
-		.dirFilters = directoryFilters};
+		.dirFilters = directoryFilters,
+		.vibes = VibeTags::index()};
 
 	m_searchTreeWidget->clear();
 	m_searchTreeWidget->show();
@@ -663,6 +760,8 @@ void FileBrowserTreeWidget::contextMenuEvent(QContextMenuEvent* e)
 			contextMenu.addAction(tr("Send to active instrument-track"), [&] { sendToActiveInstrumentTrack(file); });
 		}
 
+		contextMenu.addAction(tr("Tag vibes..."), [this, file] { editVibeTags(file); });
+
 		addActionsGroup(tr("Song Editor"), getContextActions(file, true));
 		addActionsGroup(tr("Pattern Editor"), getContextActions(file, false));
 
@@ -690,6 +789,29 @@ void FileBrowserTreeWidget::contextMenuEvent(QContextMenuEvent* e)
 
 	// Only show the menu if it contains items
 	if (!contextMenu.isEmpty()) { contextMenu.exec(e->globalPos()); }
+}
+
+void FileBrowserTreeWidget::editVibeTags(FileItem* file)
+{
+	const auto path = QFileInfo{file->fullName()}.absoluteFilePath();
+	const auto mine = VibeTags::userTags(path);
+	auto builtIn = VibeTags::index()->tagsFor(path);
+	for (const auto& t : mine) { builtIn.removeAll(t); }
+
+	auto label = tr("Describe how \"%1\" feels, separated by commas.\nFor example: warm, dark, lo-fi, punchy, dreamy")
+		.arg(file->text(0));
+	if (!builtIn.isEmpty()) { label += "\n\n" + tr("Already tagged by Music OS: %1").arg(builtIn.join(", ")); }
+
+	bool ok = false;
+	const auto text = QInputDialog::getText(this, tr("Tag vibes"), label, QLineEdit::Normal, mine.join(", "), &ok);
+	if (!ok) { return; }
+
+	if (!VibeTags::setUserTags(path, VibeTagIndex::splitTags(text)))
+	{
+		QMessageBox::warning(this, tr("Tag vibes"), tr("Could not save your tags to %1.").arg(VibeTags::userFile()));
+		return;
+	}
+	file->updateVibeToolTip();
 }
 
 void FileBrowserTreeWidget::openInSlicerT(FileItem* item, bool songEditor)
@@ -1180,6 +1302,7 @@ FileItem::FileItem(QTreeWidget* parent, const QString& name, const QString& path
 {
 	determineFileType();
 	initPixmaps();
+	updateVibeToolTip();
 }
 
 FileItem::FileItem(const QString& name, const QString& path)
@@ -1188,6 +1311,13 @@ FileItem::FileItem(const QString& name, const QString& path)
 {
 	determineFileType();
 	initPixmaps();
+	updateVibeToolTip();
+}
+
+void FileItem::updateVibeToolTip()
+{
+	const auto tags = VibeTags::index()->tagsFor(fullName());
+	setToolTip(0, tags.isEmpty() ? QString{} : QObject::tr("Vibes: %1").arg(tags.join(", ")));
 }
 
 

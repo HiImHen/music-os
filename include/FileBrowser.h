@@ -39,6 +39,7 @@
 class QCheckBox;
 class QLineEdit;
 class QProgressBar;
+class QPushButton;
 
 namespace lmms
 {
@@ -104,6 +105,11 @@ private:
 
 	void addContentCheckBox();
 
+	//! Vibe filters: one-click mood chips under the search box.
+	void addVibeBar(QWidget* searchWidget, QBoxLayout* searchLayout);
+	void toggleVibe(const QString& vibe);
+	void syncVibeButtons();
+
 	FileBrowserTreeWidget * m_fileBrowserTreeWidget;
 	FileBrowserTreeWidget * m_searchTreeWidget;
 
@@ -129,6 +135,9 @@ private:
 	QString m_factoryDir;
 	QList<QString> m_savedExpandedDirs;
 	QString m_previousFilterValue;
+
+	QWidget* m_vibeBar = nullptr;
+	QList<QPushButton*> m_vibeButtons;
 } ;
 
 class FileBrowserTreeWidget : public QTreeWidget
@@ -181,6 +190,7 @@ private slots:
 	void openInNewInstrumentTrack(FileItem* item, bool songEditor);
 	bool openInNewSampleTrack(FileItem* item);
 	void openInSlicerT(FileItem* item, bool songEditor);
+	void editVibeTags(FileItem* file);
 	void sendToActiveInstrumentTrack(FileItem* item);
 	void updateDirectory(QTreeWidgetItem* item);
 } ;
@@ -296,6 +306,8 @@ public:
 	static QString extension( const QString & file );
 	static QString defaultFilters();
 
+	//! Show this file's vibe tags as its tooltip.
+	void updateVibeToolTip();
 
 private:
 	void initPixmaps();
