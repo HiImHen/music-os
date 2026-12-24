@@ -27,7 +27,9 @@
 #include <QLayout>
 #include <QMouseEvent>
 #include <QPushButton>
+#include <QHelpEvent>
 #include <QPainter>
+#include <QToolTip>
 
 #include "EffectView.h"
 #include "DummyEffect.h"
@@ -219,6 +221,30 @@ void EffectView::mouseMoveEvent(QMouseEvent* event)
 	}
 }
 
+
+
+bool EffectView::event(QEvent* event)
+{
+	// Hovering the effect's name explains what the effect does to the sound.
+	// Only when over the slot itself, so the knobs keep their own hover text.
+	if (event->type() == QEvent::ToolTip)
+	{
+		auto* helpEvent = static_cast<QHelpEvent*>(event);
+		if (childAt(helpEvent->pos()) == nullptr && HoverHelp::enabled())
+		{
+			const auto help = HoverHelp::describeEffect(effect()->descriptor()->displayName);
+			QToolTip::showText(helpEvent->globalPos(), HoverHelp::tip(model()->displayName(),
+				(help.isEmpty() ? QString{} : help + ' ')
+				+ tr("Click Controls to open its settings; drag the slot up or down to change the order; right-click to move or remove it.")), this);
+		}
+		else
+		{
+			QToolTip::hideText();
+		}
+		return true;
+	}
+	return PluginView::event(event);
+}
 
 
 void EffectView::paintEvent( QPaintEvent * )

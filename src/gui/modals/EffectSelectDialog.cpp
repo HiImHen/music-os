@@ -24,6 +24,8 @@
  */
 
 #include "EffectSelectDialog.h"
+
+#include "HoverHelp.h"
 #include "DummyEffect.h"
 #include "EffectChain.h"
 #include "embed.h"
@@ -95,8 +97,16 @@ EffectSelectDialog::EffectSelectDialog(QWidget* parent) :
 			name = key.desc->displayName;
 			type = "LMMS";
 		}
-		m_sourceModel.setItem(row, 0, new QStandardItem(name));
-		m_sourceModel.setItem(row, 1, new QStandardItem(type));
+		auto* nameItem = new QStandardItem(name);
+		auto* typeItem = new QStandardItem(type);
+		// Say in plain words what the effect does to the sound
+		if (const auto help = HoverHelp::describeEffect(key.desc->displayName); !help.isEmpty())
+		{
+			nameItem->setToolTip(HoverHelp::tip(name, help));
+			typeItem->setToolTip(HoverHelp::tip(name, help));
+		}
+		m_sourceModel.setItem(row, 0, nameItem);
+		m_sourceModel.setItem(row, 1, typeItem);
 		++row;
 	}
 
@@ -280,7 +290,10 @@ void EffectSelectDialog::rowChanged(const QModelIndex& idx, const QModelIndex&)
 		{
 			// HACK: Markup inside translation strings due to RTL not being handled correctly.
 			// Move the markup out of the translation strings and into the QString template as soon as RTL layout works properly
-			auto labelText = QString{
+			const auto plainHelp = HoverHelp::describeEffect(descriptor.displayName);
+			auto labelText = (plainHelp.isEmpty() ? QString{}
+				: QStringLiteral("<p>%1%2</p>").arg(tr("<b>What it does: </b>"), plainHelp.toHtmlEscaped()))
+				+ QString{
 				"<p>%1%2</p>"
 				"<p>%3%4</p>"
 				"<p>%5%6</p>"

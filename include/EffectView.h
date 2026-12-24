@@ -83,6 +83,7 @@ signals:
 protected:
 	void contextMenuEvent( QContextMenuEvent * _me ) override;
 	void paintEvent( QPaintEvent * _pe ) override;
+	bool event(QEvent* event) override;
 	void modelChanged() override;
 
 

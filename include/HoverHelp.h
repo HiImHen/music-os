@@ -54,6 +54,13 @@ LMMS_EXPORT QString describeParameter(const QString& name);
 LMMS_EXPORT QString describeInstrument(const QString& displayName);
 
 /**
+ * Describes in plain words what an effect does to the sound, by its display name
+ * (e.g. "Compressor", "ReverbSC", "BassBooster").
+ * @returns an empty string when the effect is unknown
+ */
+LMMS_EXPORT QString describeEffect(const QString& displayName);
+
+/**
  * Describes what a file in the sidebar browsers sounds like or is for, guessed
  * from its folder and file name (e.g. a kick drum, a bass preset, a demo song).
  * @param path absolute or relative path of the file

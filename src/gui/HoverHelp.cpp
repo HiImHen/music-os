@@ -215,6 +215,41 @@ const std::vector<std::pair<const char*, const char*>>& instrumentHelp()
 	return table;
 }
 
+//! What each built-in effect does to the sound, keyed by lower-case display name
+const std::vector<std::pair<const char*, const char*>>& effectHelp()
+{
+	static const auto table = std::vector<std::pair<const char*, const char*>>{
+		{"amplifier", QT_TRANSLATE_NOOP("HoverHelp", "Turns the sound up or down and moves it left or right. Use it to fix levels inside an effect chain.")},
+		{"bassbooster", QT_TRANSLATE_NOOP("HoverHelp", "Adds weight and thump to the low end. Quick way to make kicks and basses hit harder; go easy or it gets muddy.")},
+		{"bitcrush", QT_TRANSLATE_NOOP("HoverHelp", "Makes the sound crunchy and lo-fi, like old samplers and video games, by lowering its quality on purpose.")},
+		{"compressor", QT_TRANSLATE_NOOP("HoverHelp", "Evens out loud and quiet parts so the sound is punchier and more consistent. Essential on vocals, drums and bass.")},
+		{"crossover equalizer", QT_TRANSLATE_NOOP("HoverHelp", "Splits the sound into 4 frequency bands (lows to highs) so you can turn each one up or down or mute it.")},
+		{"delay", QT_TRANSLATE_NOOP("HoverHelp", "Adds echoes that repeat after the sound. Sync it to the tempo for rhythmic echoes, or keep it short for thickness.")},
+		{"dispersion", QT_TRANSLATE_NOOP("HoverHelp", "Smears the timing of different frequencies, giving laser-like zaps and 'pew' sounds. Experimental.")},
+		{"dual filter", QT_TRANSLATE_NOOP("HoverHelp", "Two filters that cut away highs or lows. Use it to make a sound darker, thinner, or to sweep it for build-ups.")},
+		{"dynamics processor", QT_TRANSLATE_NOOP("HoverHelp", "Shapes loudness with a drawable curve: can compress, expand, gate (silence quiet noise) or limit.")},
+		{"equalizer", QT_TRANSLATE_NOOP("HoverHelp", "Boosts or cuts chosen frequencies to shape the tone: cut mud, add sparkle, make room for other sounds. Your main mixing tool.")},
+		{"flanger", QT_TRANSLATE_NOOP("HoverHelp", "Adds a sweeping, swooshing 'jet plane' movement to the sound.")},
+		{"frequency shifter", QT_TRANSLATE_NOOP("HoverHelp", "Shifts all frequencies by a fixed amount, giving metallic, robotic or endlessly rising phaser effects.")},
+		{"granular pitch shifter", QT_TRANSLATE_NOOP("HoverHelp", "Changes the pitch without changing the speed, from subtle detuning to shimmering octave effects.")},
+		{"lomm", QT_TRANSLATE_NOOP("HoverHelp", "Multiband compressor that makes a sound or mix loud, punchy and in-your-face (the 'OTT' style). Great on synths and drums.")},
+		{"multitap echo", QT_TRANSLATE_NOOP("HoverHelp", "Several echoes at once, each with its own timing and tone, for rhythmic or spacious echo patterns.")},
+		{"reverbsc", QT_TRANSLATE_NOOP("HoverHelp", "Adds room and space, as if the sound was played in a hall. Makes things sound bigger and further away.")},
+		{"slew distortion", QT_TRANSLATE_NOOP("HoverHelp", "Distortion and saturation, from warm grit to harsh fuzz, with separate control over lows and highs.")},
+		{"spectrumanalyzer", QT_TRANSLATE_NOOP("HoverHelp", "Doesn't change the sound: shows which frequencies (bass, mids, highs) are present, to help you mix.")},
+		{"stereoenhancer effect", QT_TRANSLATE_NOOP("HoverHelp", "Makes the sound feel wider in stereo, spreading it further left and right.")},
+		{"stereo matrix", QT_TRANSLATE_NOOP("HoverHelp", "Routes and mixes the left and right channels, e.g. to swap sides or turn stereo into mono.")},
+		{"waveshaper effect", QT_TRANSLATE_NOOP("HoverHelp", "Distortion you can draw: bends the waveform to add warmth, grit or heavy crunch.")},
+		{"peak controller", QT_TRANSLATE_NOOP("HoverHelp", "Doesn't change the sound: follows its loudness to move other knobs, e.g. for sidechain 'pumping'.")},
+		{"oscilloscope", QT_TRANSLATE_NOOP("HoverHelp", "Doesn't change the sound: shows its waveform so you can see what is happening.")},
+		{"vectorscope", QT_TRANSLATE_NOOP("HoverHelp", "Doesn't change the sound: shows how wide the stereo image is.")},
+		{"ladspa", QT_TRANSLATE_NOOP("HoverHelp", "A third-party LADSPA effect.")},
+		{"lv2", QT_TRANSLATE_NOOP("HoverHelp", "A third-party LV2 effect.")},
+		{"vst", QT_TRANSLATE_NOOP("HoverHelp", "A third-party VST effect.")},
+	};
+	return table;
+}
+
 //! What a sample or preset sounds like, guessed from words in its name or folder
 const std::vector<KeywordHelp>& soundKeywords()
 {
@@ -320,6 +355,17 @@ QString describeInstrument(const QString& displayName)
 {
 	const auto key = displayName.trimmed().toLower();
 	for (const auto& [name, description] : instrumentHelp())
+	{
+		if (key == QLatin1String(name)) { return tr(description); }
+	}
+	return QString{};
+}
+
+
+QString describeEffect(const QString& displayName)
+{
+	const auto key = displayName.trimmed().toLower();
+	for (const auto& [name, description] : effectHelp())
 	{
 		if (key == QLatin1String(name)) { return tr(description); }
 	}

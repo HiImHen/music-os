@@ -105,7 +105,11 @@ void FloatModelEditorBase::showTextFloat(int msecBeforeDisplay, int msecDisplayT
 				s_textFloat->hide();
 				return;
 			}
-			s_textFloat->setText(*m_staticToolTip);
+			// Add the mouse usage hint below the control's own description
+			s_textFloat->setText(HoverHelp::enabled()
+				? QStringLiteral("<qt>%1<br><i>%2</i></qt>").arg(
+					m_staticToolTip->toHtmlEscaped(), HoverHelp::knobUsage().toHtmlEscaped())
+				: *m_staticToolTip);
 		}
 		else
 		{
