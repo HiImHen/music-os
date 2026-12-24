@@ -38,9 +38,7 @@ class MixerChannelLcdSpinBox : public LcdSpinBox
 {
 	Q_OBJECT
 public:
-	MixerChannelLcdSpinBox(int numDigits, QWidget * parent, const QString& name, TrackView * tv = nullptr) :
-		LcdSpinBox(numDigits, parent, name), m_tv(tv)
-	{}
+	MixerChannelLcdSpinBox(int numDigits, QWidget * parent, const QString& name, TrackView * tv = nullptr);
 	~MixerChannelLcdSpinBox() override = default;
 
 	void setTrackView(TrackView * tv);

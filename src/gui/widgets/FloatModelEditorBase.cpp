@@ -36,6 +36,7 @@
 #include "CaptionMenu.h"
 #include "ControllerConnection.h"
 #include "GuiApplication.h"
+#include "HoverHelp.h"
 #include "KeyboardShortcuts.h"
 #include "LocaleHelper.h"
 #include "MainWindow.h"
@@ -104,12 +105,16 @@ void FloatModelEditorBase::showTextFloat(int msecBeforeDisplay, int msecDisplayT
 				s_textFloat->hide();
 				return;
 			}
-			s_textFloat->setText(*m_staticToolTip);
+			// Add the mouse usage hint below the control's own description
+			s_textFloat->setText(HoverHelp::enabled()
+				? QStringLiteral("<qt>%1<br><i>%2</i></qt>").arg(
+					m_staticToolTip->toHtmlEscaped(), HoverHelp::knobUsage().toHtmlEscaped())
+				: *m_staticToolTip);
 		}
 		else
 		{
 			// Using dynamic floating text
-			s_textFloat->setText(getDynamicFloatingText(currentValueToText()));
+			s_textFloat->setText(floatingText(currentValueToText()));
 		}
 	}
 
@@ -273,7 +278,8 @@ void FloatModelEditorBase::enterEvent(QEvent* event)
 #endif
 {
 	updateInteractionState(event);
-	showTextFloat(700, 2000);
+	// Leave the description up long enough to read it
+	showTextFloat(700, HoverHelp::enabled() ? 9000 : 2000);
 }
 
 
@@ -540,7 +546,7 @@ void FloatModelEditorBase::friendlyUpdate()
 		if (auto updatedText = currentValueToTextUpdate())
 		{
 			// ...then update the floating text
-			s_textFloat->setText(getDynamicFloatingText(*updatedText));
+			s_textFloat->setText(floatingText(*updatedText));
 		}
 	}
 
@@ -557,6 +563,30 @@ QString FloatModelEditorBase::currentValueToText()
 QString FloatModelEditorBase::getDynamicFloatingText(const QString& currentValue) const
 {
 	return m_description + ' ' + currentValue + m_unit;
+}
+
+
+QString FloatModelEditorBase::helpText() const
+{
+	if (!m_helpText.isEmpty()) { return m_helpText.trimmed(); }
+
+	auto help = HoverHelp::describeParameter(m_description);
+	if (help.isEmpty() && model() != nullptr) { help = HoverHelp::describeParameter(model()->displayName()); }
+	return help;
+}
+
+
+QString FloatModelEditorBase::floatingText(const QString& currentValue) const
+{
+	const auto valueText = getDynamicFloatingText(currentValue);
+	if (m_interaction != InteractionType::MouseHover || !HoverHelp::enabled()) { return valueText; }
+
+	// While hovering (not dragging), explain what the control does and how to use it
+	const auto help = helpText();
+	auto text = QStringLiteral("<qt><b>%1</b>").arg(valueText.trimmed().toHtmlEscaped());
+	if (!help.isEmpty()) { text += QStringLiteral("<br>%1").arg(help.toHtmlEscaped()); }
+	text += QStringLiteral("<br><i>%1</i></qt>").arg(HoverHelp::knobUsage().toHtmlEscaped());
+	return text;
 }
 
 

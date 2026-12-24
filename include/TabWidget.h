@@ -53,6 +53,9 @@ public:
 
 	void addTab(QWidget* w, const QString& name, const char* pixmap = nullptr, int idx = -1);
 
+	//! Sets a description shown below the tab's name when hovering over the tab
+	void setTabHelp(int idx, const QString& help);
+
 	void setActiveTab(int idx);
 
 	int findTabAtPos(const QPoint& pos);
@@ -99,6 +102,7 @@ private:
 		const char* pixmap; // artwork for the widget
 		QString name;        // name for widget
 		int nwidth;          // width of name when painting (only valid for text tab)
+		QString help;        // description shown in the tab's tooltip
 	} ;
 	using widgetStack = QMap<int, widgetDesc>;
 

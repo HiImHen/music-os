@@ -24,6 +24,8 @@
 
 #include <QMouseEvent>
 
+#include "HoverHelp.h"
+
 #include "TimeDisplayWidget.h"
 #include "GuiApplication.h"
 #include "MainWindow.h"
@@ -50,7 +52,7 @@ TimeDisplayWidget::TimeDisplayWidget() :
 
 	setMaximumHeight( 32 );
 
-	setToolTip(tr("Time units"));
+	setToolTip(HoverHelp::tip(tr("Time units"), tr("Shows the current playback position. Click to switch between minutes:seconds and bars:beats.")));
 
 	// update labels of LCD spinboxes
 	setDisplayMode( m_displayMode );

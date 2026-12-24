@@ -24,6 +24,8 @@
 
 #include "PluginBrowser.h"
 
+#include "HoverHelp.h"
+
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
@@ -213,9 +215,14 @@ PluginDescWidget::PluginDescWidget(const PluginKey &_pk,
 	setFixedHeight( DEFAULT_HEIGHT );
 	setMouseTracking( true );
 	setCursor( Qt::PointingHandCursor );
-	setToolTip(_pk.desc->subPluginFeatures
+	const auto description = _pk.desc->subPluginFeatures
 		? _pk.description()
-		: tr(_pk.desc->description));
+		: tr(_pk.desc->description);
+	// Explain what kind of sound the instrument makes and how to use it
+	const auto sound = HoverHelp::describeInstrument(_pk.desc->displayName);
+	setToolTip(HoverHelp::tip(_pk.displayName(),
+		(sound.isEmpty() ? description : tr("Sound: %1").arg(sound))
+		+ ' ' + tr("Drag it into the Song Editor or Pattern Editor to add it as a track.")));
 }
 
 

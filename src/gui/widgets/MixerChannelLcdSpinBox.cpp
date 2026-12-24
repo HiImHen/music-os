@@ -24,6 +24,8 @@
 
 #include "MixerChannelLcdSpinBox.h"
 
+#include "HoverHelp.h"
+
 #include <QInputDialog>
 #include <QMouseEvent>
 
@@ -34,6 +36,16 @@
 
 namespace lmms::gui
 {
+
+
+MixerChannelLcdSpinBox::MixerChannelLcdSpinBox(int numDigits, QWidget* parent, const QString& name, TrackView* tv) :
+	LcdSpinBox(numDigits, parent, name),
+	m_tv(tv)
+{
+	setToolTip(HoverHelp::tip(tr("Mixer channel"),
+		tr("Which Mixer channel this track's sound goes to (0 is Master). Drag or scroll to change it, right-click to "
+			"assign a new channel, and Shift+double-click to jump to that channel in the Mixer.")));
+}
 
 
 void MixerChannelLcdSpinBox::setTrackView(TrackView * tv)

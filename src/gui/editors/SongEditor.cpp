@@ -48,6 +48,7 @@
 #include "DeprecationHelper.h"
 #include "embed.h"
 #include "GuiApplication.h"
+#include "HoverHelp.h"
 #include "LcdSpinBox.h"
 #include "MainWindow.h"
 #include "MeterDialog.h"
@@ -139,7 +140,7 @@ SongEditor::SongEditor( Song * song ) :
 	m_tempoSpinBox = new LcdSpinBox( 3, tb, tr( "Tempo" ) );
 	m_tempoSpinBox->setModel( &m_song->m_tempoModel );
 	m_tempoSpinBox->setLabel( tr( "TEMPO" ) );
-	m_tempoSpinBox->setToolTip(tr("Tempo in BPM"));
+	m_tempoSpinBox->setToolTip(HoverHelp::tip(tr("Tempo in BPM"), tr("The speed of your song in beats per minute. Drag up/down or scroll over it to change; double-click to type a value. Most hip-hop is 80-100, house about 120-128.")));
 
 	int tempoSpinBoxCol = getGUI()->mainWindow()->addWidgetToToolBar( m_tempoSpinBox, 0 );
 
@@ -164,7 +165,7 @@ SongEditor::SongEditor( Song * song ) :
 	m_masterVolumeSlider->setTickPosition( QSlider::TicksLeft );
 	m_masterVolumeSlider->setFixedSize( 26, 60 );
 	m_masterVolumeSlider->setTickInterval( 50 );
-	m_masterVolumeSlider->setToolTip(tr("Master volume"));
+	m_masterVolumeSlider->setToolTip(HoverHelp::tip(tr("Master volume"), tr("Overall output level of the whole song. Drag the slider; keep it where the Master meter in the Mixer stays out of the red.")));
 
 	connect( m_masterVolumeSlider, SIGNAL(logicValueChanged(int)), this,
 			SLOT(setMasterVolume(int)));
@@ -196,7 +197,7 @@ SongEditor::SongEditor( Song * song ) :
 	m_masterPitchSlider->setTickPosition( QSlider::TicksLeft );
 	m_masterPitchSlider->setFixedSize( 26, 60 );
 	m_masterPitchSlider->setTickInterval( 12 );
-	m_masterPitchSlider->setToolTip(tr("Global transposition"));
+	m_masterPitchSlider->setToolTip(HoverHelp::tip(tr("Global transposition"), tr("Shifts the pitch of every instrument in the song up or down by semitones. Handy for trying the song in a different key.")));
 	connect( m_masterPitchSlider, SIGNAL(logicValueChanged(int)), this,
 			SLOT(setMasterPitch(int)));
 	connect( m_masterPitchSlider, SIGNAL(sliderPressed()), this,
@@ -924,10 +925,10 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 	connect(m_toolBar, SIGNAL(dropped(QDropEvent*)), m_editor, SLOT(dropEvent(QDropEvent*)));
 
 	// Set up buttons
-	m_playAction->setToolTip(tr("Play song (Space)"));
-	m_recordAction->setToolTip(tr("Record samples from Audio-device"));
-	m_recordAccompanyAction->setToolTip(tr("Record samples from Audio-device while playing song or pattern track"));
-	m_stopAction->setToolTip(tr( "Stop song (Space)" ));
+	m_playAction->setToolTip(HoverHelp::tip(tr("Play song (Space)"), tr("Plays the whole arrangement from the position marker. Press Space to play or stop from anywhere.")));
+	m_recordAction->setToolTip(HoverHelp::tip(tr("Record samples from Audio-device"), tr("Records audio from your microphone or audio interface into a Sample track. Select a sample track first.")));
+	m_recordAccompanyAction->setToolTip(HoverHelp::tip(tr("Record while playing"), tr("Plays the song and records audio from your input at the same time, so you can sing or play along.")));
+	m_stopAction->setToolTip(HoverHelp::tip(tr("Stop song (Space)"), tr("Stops playback and returns to where you started playing.")));
 
 
 	// Track actions
@@ -941,6 +942,10 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 
 	m_addAutomationTrackAction = new QAction(embed::getIconPixmap("add_automation"),
 											 tr("Add automation-track"), this);
+
+	m_addPatternTrackAction->setToolTip(HoverHelp::tip(tr("Add pattern-track"), tr("Adds a track that plays patterns from the Pattern Editor (e.g. a drum beat). Click in its row to place the pattern in the song.")));
+	m_addSampleTrackAction->setToolTip(HoverHelp::tip(tr("Add sample-track"), tr("Adds a track for audio files such as vocals, loops or recordings. Drag a sound file from the left sidebar onto it.")));
+	m_addAutomationTrackAction->setToolTip(HoverHelp::tip(tr("Add automation-track"), tr("Adds a track for automation clips, which change a knob over time. Ctrl+drag a knob onto the clip to link it.")));
 
 	connect(m_addPatternTrackAction, SIGNAL(triggered()), m_editor->m_song, SLOT(addPatternTrack()));
 	connect(m_addSampleTrackAction, SIGNAL(triggered()), m_editor->m_song, SLOT(addSampleTrack()));
@@ -959,6 +964,9 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 	m_knifeModeAction = m_editModeGroup->addAction(embed::getIconPixmap("edit_knife"), tr("Knife mode (split clips)"));
 	m_selectModeAction = m_editModeGroup->addAction(embed::getIconPixmap("edit_select"), tr("Edit mode (select and move)"));
 	m_drawModeAction->setChecked(true);
+	m_drawModeAction->setToolTip(HoverHelp::tip(tr("Draw mode"), tr("Click in a track to create a clip, drag clips to move them, drag their right edge to resize. Right-click a clip for options such as delete; middle-click removes it straight away.")));
+	m_knifeModeAction->setToolTip(HoverHelp::tip(tr("Knife mode (split clips)"), tr("Click on a clip to cut it in two at that point.")));
+	m_selectModeAction->setToolTip(HoverHelp::tip(tr("Edit mode (select and move)"), tr("Drag a box to select several clips at once, then move, copy or delete them together.")));
 
 	connect(m_drawModeAction, SIGNAL(triggered()), m_editor, SLOT(setEditModeDraw()));
 	connect(m_knifeModeAction, SIGNAL(triggered()), m_editor, SLOT(setEditModeKnife()));
@@ -974,6 +982,8 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 	DropToolBar *insertActionsToolBar = addDropToolBarToTop(tr("Bar insert controls"));
 	m_insertBarAction = new QAction(embed::getIconPixmap("insert_bar"), tr("Insert bar"), this);
 	m_removeBarAction = new QAction(embed::getIconPixmap("remove_bar"), tr("Remove bar"), this);
+	m_insertBarAction->setToolTip(HoverHelp::tip(tr("Insert bar"), tr("Inserts an empty bar at the position marker, pushing everything after it to the right.")));
+	m_removeBarAction->setToolTip(HoverHelp::tip(tr("Remove bar"), tr("Removes the bar at the position marker, pulling everything after it to the left.")));
 	insertActionsToolBar->addAction( m_insertBarAction );
 	insertActionsToolBar->addAction( m_removeBarAction );
 	connect(m_insertBarAction, SIGNAL(triggered()), song, SLOT(insertBar()));
@@ -991,7 +1001,7 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 	m_zoomingSlider->setPageStep(1);
 	m_zoomingSlider->setFocusPolicy(Qt::NoFocus);
 	m_zoomingSlider->setFixedSize(100, 26);
-	m_zoomingSlider->setToolTip(tr("Zoom"));
+	m_zoomingSlider->setToolTip(HoverHelp::tip(tr("Zoom"), tr("Drag to zoom the timeline in or out. You can also hold Ctrl and scroll the mouse wheel over the tracks.")));
 	m_zoomingSlider->setContextMenuPolicy(Qt::NoContextMenu);
 	connect(m_editor->m_zoomingModel, SIGNAL(dataChanged()), this, SLOT(updateSnapLabel()));
 
@@ -1006,11 +1016,12 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 	m_snappingComboBox = new ComboBox( m_toolBar );
 	m_snappingComboBox->setFixedSize( 80, ComboBox::DEFAULT_HEIGHT );
 	m_snappingComboBox->setModel(m_editor->m_snappingModel);
-	m_snappingComboBox->setToolTip(tr("Clip snapping size"));
+	m_snappingComboBox->setToolTip(HoverHelp::tip(tr("Clip snapping size"), tr("The grid that clips snap to when you move or resize them. Hold Alt while dragging to move freely (off the grid).")));
 	connect(m_editor->snappingModel(), SIGNAL(dataChanged()), this, SLOT(updateSnapLabel()));
 
 	m_setProportionalSnapAction = new QAction(embed::getIconPixmap("proportional_snap"),
 											 tr("Toggle proportional snap on/off"), this);
+	m_setProportionalSnapAction->setToolTip(HoverHelp::tip(tr("Toggle proportional snap on/off"), tr("When on, the snap grid gets finer as you zoom in and coarser as you zoom out.")));
 	m_setProportionalSnapAction->setCheckable(true);
 	m_setProportionalSnapAction->setChecked(false);
 	connect(m_setProportionalSnapAction, SIGNAL(triggered()), m_editor, SLOT(toggleProportionalSnap()));
@@ -1037,11 +1048,11 @@ void SongEditorWindow::updateSnapLabel(){
 	if (m_setProportionalSnapAction->isChecked())
 	{
 		m_snapSizeLabel->setText(QString("Snap: ") + m_editor->getSnapSizeString());
-		m_snappingComboBox->setToolTip(tr("Base snapping size"));
+		m_snappingComboBox->setToolTip(HoverHelp::tip(tr("Base snapping size"), tr("The grid that clips snap to when you move or resize them. Hold Alt while dragging to move freely (off the grid).")));
 	}
 	else
 	{
-		m_snappingComboBox->setToolTip(tr("Clip snapping size"));
+		m_snappingComboBox->setToolTip(HoverHelp::tip(tr("Clip snapping size"), tr("The grid that clips snap to when you move or resize them. Hold Alt while dragging to move freely (off the grid).")));
 		m_snapSizeLabel->clear();
 	}
 }

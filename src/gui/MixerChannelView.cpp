@@ -44,6 +44,7 @@
 #include "Fader.h"
 #include "FontHelper.h"
 #include "GuiApplication.h"
+#include "HoverHelp.h"
 #include "Knob.h"
 #include "LcdWidget.h"
 #include "lmms_math.h"
@@ -76,6 +77,9 @@ MixerChannelView::MixerChannelView(QWidget* parent, MixerView* mixerView, int ch
 	auto sendButtonContainer = new QWidget{};
 	auto sendButtonLayout = new QVBoxLayout{sendButtonContainer};
 	m_sendButton = new SendButtonIndicator{this, this, mixerView};
+	m_sendButton->setToolTip(HoverHelp::tip(tr("Send"),
+		tr("Click to send the selected channel's sound to this channel as well (e.g. to a shared reverb bus). "
+			"Use the knob above it to set how much is sent.")));
 	sendButtonLayout->setContentsMargins(0, 0, 0, 0);
 	sendButtonLayout->setSpacing(0);
 	sendButtonLayout->addWidget(m_sendButton, 0, Qt::AlignHCenter);
@@ -86,6 +90,7 @@ MixerChannelView::MixerChannelView(QWidget* parent, MixerView* mixerView, int ch
 	retainSizeWhenHidden(m_receiveArrowOrSendButton);
 
 	m_sendKnob = new Knob{KnobType::Bright26, this, tr("Channel send amount")};
+	m_sendKnob->setHelpText(tr("How much of the selected channel is sent into this one. Turn it down to blend in less."));
 	retainSizeWhenHidden(m_sendKnob);
 
 	m_sendArrow = new QLabel{};
@@ -98,7 +103,7 @@ MixerChannelView::MixerChannelView(QWidget* parent, MixerView* mixerView, int ch
 
 	const auto mixerChannel = Engine::mixer()->mixerChannel(channelIndex);
 	const auto mixerName = mixerChannel->m_name;
-	setToolTip(mixerName);
+	setToolTip(channelToolTip(mixerName));
 
 	m_renameLineEdit = new QLineEdit{mixerName, nullptr};
 	m_renameLineEdit->setFixedWidth(65);
@@ -119,13 +124,13 @@ MixerChannelView::MixerChannelView(QWidget* parent, MixerView* mixerView, int ch
 
 	m_muteButton = new AutomatableButton(this, tr("Mute"));
 	m_muteButton->setObjectName("btn-mute");
-	m_muteButton->setToolTip(tr("Mute this channel"));
+	m_muteButton->setToolTip(HoverHelp::tip(tr("Mute this channel"), tr("Silences everything going through this channel.")));
 	m_muteButton->setCheckable(true);
 	m_muteButton->setModel(&mixerChannel->m_muteModel);
 
 	m_soloButton = new AutomatableButton(this, tr("Solo"));
 	m_soloButton->setObjectName("btn-solo");
-	m_soloButton->setToolTip(tr("Solo this channel"));
+	m_soloButton->setToolTip(HoverHelp::tip(tr("Solo this channel"), tr("Plays only this channel and silences the others, so you can focus on it.")));
 	m_soloButton->setCheckable(true);
 	m_soloButton->setModel(&mixerChannel->m_soloModel);
 
@@ -288,7 +293,18 @@ void MixerChannelView::renameFinished()
 		Engine::getSong()->setModified();
 	}
 
-	setToolTip(mc->m_name);
+	setToolTip(channelToolTip(mc->m_name));
+}
+
+QString MixerChannelView::channelToolTip(const QString& name) const
+{
+	if (isMasterChannel())
+	{
+		return HoverHelp::tip(name, tr("The Master channel: everything in your song ends up here. "
+			"Add a limiter or EQ to it in the effects chain to polish the final mix."));
+	}
+	return HoverHelp::tip(name, tr("A Mixer channel. Click it to show its effects chain on the right; "
+		"double-click to rename it; right-click for more options. Tracks send their sound here via their Mixer channel number."));
 }
 
 void MixerChannelView::resetColor()

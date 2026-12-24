@@ -27,13 +27,16 @@
 #include <QLayout>
 #include <QMouseEvent>
 #include <QPushButton>
+#include <QHelpEvent>
 #include <QPainter>
+#include <QToolTip>
 
 #include "EffectView.h"
 #include "DummyEffect.h"
 #include "CaptionMenu.h"
 #include "embed.h"
 #include "GuiApplication.h"
+#include "HoverHelp.h"
 #include "FontHelper.h"
 #include "Knob.h"
 #include "LedCheckBox.h"
@@ -60,7 +63,7 @@ EffectView::EffectView( Effect * _model, QWidget * _parent ) :
 	m_bypass = new LedCheckBox( this, "", isEnabled ? LedCheckBox::LedColor::Green : LedCheckBox::LedColor::Red );
 	m_bypass->move( 3, 3 );
 	m_bypass->setEnabled( isEnabled );
-	m_bypass->setToolTip(tr("On/Off"));
+	m_bypass->setToolTip(HoverHelp::tip(tr("On/Off"), tr("Turns this effect on (green) or off (bypassed) so you can compare the sound with and without it.")));
 
 	connect(getGUI()->mainWindow(), &MainWindow::periodicUpdate, this, &EffectView::corruptStateUpdate);
 
@@ -68,12 +71,14 @@ EffectView::EffectView( Effect * _model, QWidget * _parent ) :
 	m_wetDry->move( 40 - m_wetDry->width() / 2, 5 );
 	m_wetDry->setEnabled( isEnabled );
 	m_wetDry->setHintText( tr( "Wet Level:" ), "" );
+	m_wetDry->setHelpText(tr("Mix between the effect and the original sound. Fully right is 100% effect; turn it down to blend the effect in subtly."));
 
 
 	m_autoQuit = new TempoSyncKnob(KnobType::Bright26, tr("DECAY"), this, Knob::LabelRendering::LegacyFixedFontSize);
 	m_autoQuit->move( 78 - m_autoQuit->width() / 2, 5 );
 	m_autoQuit->setEnabled(isEnabled && effect()->autoQuitEnabled());
 	m_autoQuit->setHintText( tr( "Time:" ), "ms" );
+	m_autoQuit->setHelpText(tr("How long the effect keeps running after the sound goes silent, so tails like reverb and echo are not cut off. Saves CPU when low."));
 
 	setModel( _model );
 
@@ -84,6 +89,7 @@ EffectView::EffectView( Effect * _model, QWidget * _parent ) :
 		ctls_btn->setFont(adjustedToPixelSize(f, DEFAULT_FONT_SIZE));
 		ctls_btn->setGeometry( 150, 14, 50, 20 );
 		ctls_btn->setFocusPolicy(Qt::NoFocus);
+		ctls_btn->setToolTip(HoverHelp::tip(tr("Controls"), tr("Opens this effect's own window with all of its settings.")));
 		connect( ctls_btn, SIGNAL(clicked()),
 					this, SLOT(editControls()));
 
@@ -217,6 +223,30 @@ void EffectView::mouseMoveEvent(QMouseEvent* event)
 
 
 
+bool EffectView::event(QEvent* event)
+{
+	// Hovering the effect's name explains what the effect does to the sound.
+	// Only when over the slot itself, so the knobs keep their own hover text.
+	if (event->type() == QEvent::ToolTip)
+	{
+		auto* helpEvent = static_cast<QHelpEvent*>(event);
+		if (childAt(helpEvent->pos()) == nullptr && HoverHelp::enabled())
+		{
+			const auto help = HoverHelp::describeEffect(effect()->descriptor()->displayName);
+			QToolTip::showText(helpEvent->globalPos(), HoverHelp::tip(model()->displayName(),
+				(help.isEmpty() ? QString{} : help + ' ')
+				+ tr("Click Controls to open its settings; drag the slot up or down to change the order; right-click to move or remove it.")), this);
+		}
+		else
+		{
+			QToolTip::hideText();
+		}
+		return true;
+	}
+	return PluginView::event(event);
+}
+
+
 void EffectView::paintEvent( QPaintEvent * )
 {
 	QPainter p( this );
@@ -256,7 +286,7 @@ void EffectView::corruptStateUpdate()
 	else
 	{
 		m_bypass->setLedColor(LedCheckBox::LedColor::Green);
-		m_bypass->setToolTip(tr("On/Off"));
+		m_bypass->setToolTip(HoverHelp::tip(tr("On/Off"), tr("Turns this effect on (green) or off (bypassed) so you can compare the sound with and without it.")));
 	}
 }
 

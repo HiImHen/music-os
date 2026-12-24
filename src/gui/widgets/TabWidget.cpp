@@ -25,6 +25,8 @@
 
 #include "TabWidget.h"
 
+#include "HoverHelp.h"
+
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPixmap>
@@ -82,7 +84,7 @@ void TabWidget::addTab(QWidget* w, const QString& name, const char* pixmap, int 
 	int tab_width = fontMetrics().horizontalAdvance(name) + 10;
 
 	// Register new tab
-	widgetDesc d = {w, pixmap, name, tab_width};
+	widgetDesc d = {w, pixmap, name, tab_width, QString{}};
 	m_widgets[idx] = d;
 
 	// Position tab's window
@@ -147,6 +149,12 @@ int TabWidget::findTabAtPos(const QPoint& pos)
 }
 
 
+void TabWidget::setTabHelp(int idx, const QString& help)
+{
+	if (m_widgets.contains(idx)) { m_widgets[idx].help = help; }
+}
+
+
 // Overload the QWidget::event handler to display tooltips (from https://doc.qt.io/qt-4.8/qt-widgets-tooltips-example.html)
 bool TabWidget::event(QEvent* event)
 {
@@ -160,7 +168,7 @@ bool TabWidget::event(QEvent* event)
 		if (idx != -1)
 		{
 			// Display tab's tooltip
-			QToolTip::showText(helpEvent->globalPos(), m_widgets[idx].name);
+			QToolTip::showText(helpEvent->globalPos(), HoverHelp::tip(m_widgets[idx].name, m_widgets[idx].help));
 		}
 		else
 		{

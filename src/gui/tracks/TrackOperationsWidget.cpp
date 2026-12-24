@@ -24,6 +24,8 @@
 
 #include "TrackOperationsWidget.h"
 
+#include "HoverHelp.h"
+
 #include <QCheckBox>
 #include <QHBoxLayout>
 #include <QMenu>
@@ -83,16 +85,16 @@ TrackOperationsWidget::TrackOperationsWidget(TrackView* parent)
 	m_trackOps = new QPushButton(operationsWidget);
 	m_trackOps->setFocusPolicy( Qt::NoFocus );
 	m_trackOps->setMenu( toMenu );
-	m_trackOps->setToolTip(tr("Actions"));
+	m_trackOps->setToolTip(HoverHelp::tip(tr("Actions"), tr("Track menu: clone, remove, change colour, assign a Mixer channel and more.")));
 	m_trackOps->setCursor(Qt::PointingHandCursor);
 
 	m_muteBtn = new AutomatableButton(operationsWidget, tr("Mute"));
 	m_muteBtn->setCheckable(true);
-	m_muteBtn->setToolTip(tr("Mute"));
+	m_muteBtn->setToolTip(HoverHelp::tip(tr("Mute"), tr("Silences this track while you keep working. Click again to hear it.")));
 	m_muteBtn->setObjectName("btn-mute");
 	m_soloBtn = new AutomatableButton(operationsWidget, tr("Solo"));
 	m_soloBtn->setCheckable(true);
-	m_soloBtn->setToolTip(tr("Solo"));
+	m_soloBtn->setToolTip(HoverHelp::tip(tr("Solo"), tr("Plays only this track and silences all the others, so you can hear it on its own.")));
 	m_soloBtn->setObjectName("btn-solo");
 
 	operationsLayout->addWidget(m_trackOps);
