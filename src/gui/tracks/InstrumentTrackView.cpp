@@ -41,6 +41,7 @@
 #include "Engine.h"
 #include "FadeButton.h"
 #include "GuiApplication.h"
+#include "HoverHelp.h"
 #include "Instrument.h"
 #include "InstrumentTrackWindow.h"
 #include "Knob.h"
@@ -305,6 +306,16 @@ void InstrumentTrackView::onInstrumentChanged()
 {
 	// Check if an instrument has been loaded, if not disable the track label button to prevent opening an empty instrument window.
 	m_tlb->setEnabled(model()->m_instrument != nullptr);
+
+	// Hovering the track name tells you which instrument it is and what it sounds like
+	if (const auto* instrument = model()->m_instrument)
+	{
+		const auto name = instrument->displayName();
+		const auto sound = HoverHelp::describeInstrument(instrument->descriptor()->displayName);
+		m_tlb->setHoverHelp(tr("Instrument: %1").arg(name),
+			(sound.isEmpty() ? QString{} : sound + ' ')
+			+ tr("Click to open it and shape its sound; double-click or right-click to rename the track."));
+	}
 }
 
 

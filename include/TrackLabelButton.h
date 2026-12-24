@@ -41,6 +41,9 @@ class TrackLabelButton : public QToolButton
 {
 	Q_OBJECT
 public:
+	//! Sets the hover description; it survives renames and resizing
+	void setHoverHelp(const QString& title, const QString& description);
+
 	TrackLabelButton( TrackView * _tv, QWidget * _parent );
 	~TrackLabelButton() override = default;
 
@@ -64,6 +67,8 @@ private:
 	bool isInCompactMode() const;
 
 private:
+	QString m_hoverTitle;
+	QString m_hoverDescription;
 	TrackView * m_trackView;
 	std::string m_iconName;
 	TrackRenameLineEdit * m_renameLineEdit;

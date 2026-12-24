@@ -22,12 +22,24 @@
 
 #include "HoverHelp.h"
 
-#include <QCoreApplication>
+#include <QApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QHelpEvent>
 #include <QRegularExpression>
+#include <QToolTip>
+#include <QWidget>
 #include <vector>
 
+#include "AutomatableButton.h"
+#include "ComboBox.h"
 #include "ConfigManager.h"
+#include "Fader.h"
+#include "FloatModelEditorBase.h"
 #include "KeyboardShortcuts.h"
+#include "LcdSpinBox.h"
+#include "Model.h"
+#include "ModelView.h"
 
 namespace lmms::gui::HoverHelp
 {
@@ -84,6 +96,14 @@ const std::vector<ParameterHelp>& parameterHelp()
 			QT_TRANSLATE_NOOP("HoverHelp", "Chance that a random chord note is played instead of the next one in order.")},
 		{QRegularExpression{R"(arpeggio time)", ci},
 			QT_TRANSLATE_NOOP("HoverHelp", "Length of each arpeggio step. Right-click to sync it to the song tempo (e.g. 1/16 notes).")},
+		{QRegularExpression{R"(chord type)", ci},
+			QT_TRANSLATE_NOOP("HoverHelp", "Which chord is stacked on every note you play, e.g. major, minor or octave.")},
+		{QRegularExpression{R"(arpeggio type)", ci},
+			QT_TRANSLATE_NOOP("HoverHelp", "Which chord or scale the arpeggio walks through for every note you hold.")},
+		{QRegularExpression{R"(arpeggio direction)", ci},
+			QT_TRANSLATE_NOOP("HoverHelp", "The order the arpeggio plays its notes: up, down, up and down, or random.")},
+		{QRegularExpression{R"(arpeggio mode)", ci},
+			QT_TRANSLATE_NOOP("HoverHelp", "Free: each held note arpeggiates on its own. Sort: held notes take turns. Sync: all notes restart together.")},
 		{QRegularExpression{R"(arpeggio gate|\bgate\b)", ci},
 			QT_TRANSLATE_NOOP("HoverHelp", "How long each note lasts as a percentage of its step. Low values give short, staccato notes.")},
 
@@ -156,6 +176,117 @@ const std::vector<ParameterHelp>& parameterHelp()
 	return table;
 }
 
+struct KeywordHelp
+{
+	QRegularExpression pattern;
+	const char* description;
+};
+
+//! Sound character of each built-in instrument, keyed by lower-case display name
+const std::vector<std::pair<const char*, const char*>>& instrumentHelp()
+{
+	static const auto table = std::vector<std::pair<const char*, const char*>>{
+		{"tripleoscillator", QT_TRANSLATE_NOOP("HoverHelp", "Classic analog-style synth. A great all-rounder for basses, leads, pads and plucks, and the best place to start learning synthesis.")},
+		{"lb302", QT_TRANSLATE_NOOP("HoverHelp", "Squelchy, rubbery acid bass in the style of classic acid house. Plays one note at a time; slides and accents make it 'talk'.")},
+		{"kicker", QT_TRANSLATE_NOOP("HoverHelp", "Synthesized kick drums: punchy club kicks, deep 808-style booms, plus toms and zaps.")},
+		{"audiofileprocessor", QT_TRANSLATE_NOOP("HoverHelp", "Plays any audio file (sample) as an instrument: drum hits, vocal chops, one-shots or loops, pitched across the keyboard.")},
+		{"slicert", QT_TRANSLATE_NOOP("HoverHelp", "Chops a drum loop or sample into slices you can trigger and rearrange from the keyboard. Great for breakbeats and flipping samples.")},
+		{"sf2 player", QT_TRANSLATE_NOOP("HoverHelp", "Realistic sampled instruments from SoundFont (.sf2) files: pianos, strings, guitars, brass, full orchestras and drum kits.")},
+		{"gig player", QT_TRANSLATE_NOOP("HoverHelp", "Realistic sampled instruments from GigaSampler (.gig) libraries, such as detailed pianos.")},
+		{"patman", QT_TRANSLATE_NOOP("HoverHelp", "Simple sampled instruments from .pat files: General MIDI-style pianos, guitars, basses and drums.")},
+		{"organic", QT_TRANSLATE_NOOP("HoverHelp", "Warm additive organ tones and soft, airy pads.")},
+		{"vibed", QT_TRANSLATE_NOOP("HoverHelp", "Plucked and vibrating strings: harps, guitar-like plucks, harpsichords and bell-like tones.")},
+		{"mallets", QT_TRANSLATE_NOOP("HoverHelp", "Modelled mallet percussion: marimba, vibraphone, glass, bells and tubular bells.")},
+		{"monstro", QT_TRANSLATE_NOOP("HoverHelp", "Big, aggressive modulation synth: evolving pads, growling basses, wobbles and moving textures.")},
+		{"watsyn", QT_TRANSLATE_NOOP("HoverHelp", "Wavetable synth with drawable waveforms: glassy, metallic, bell-like and evolving tones.")},
+		{"bitinvader", QT_TRANSLATE_NOOP("HoverHelp", "Draw your own waveform by hand: lo-fi, buzzy, chiptune-style custom tones.")},
+		{"xpressive", QT_TRANSLATE_NOOP("HoverHelp", "Builds sounds from math formulas: experimental, glitchy or chiptune tones for the adventurous.")},
+		{"zynaddsubfx", QT_TRANSLATE_NOOP("HoverHelp", "Very powerful synth with a huge preset library: lush pads, choirs, strings, basses, leads and realistic-ish instruments.")},
+		{"sid", QT_TRANSLATE_NOOP("HoverHelp", "Commodore 64 chip sound: gritty retro video-game leads, basses and arpeggios.")},
+		{"freeboy", QT_TRANSLATE_NOOP("HoverHelp", "Game Boy chip sound: square-wave leads, bleepy basses and noise drums.")},
+		{"nescaline", QT_TRANSLATE_NOOP("HoverHelp", "NES (8-bit Nintendo) chip sound: square leads, triangle basses and noise percussion.")},
+		{"opulenz", QT_TRANSLATE_NOOP("HoverHelp", "FM synth like old PC sound cards (AdLib): retro FM bells, electric pianos, basses and organs.")},
+		{"sfxr", QT_TRANSLATE_NOOP("HoverHelp", "Retro video-game sound effects: lasers, jumps, coins, power-ups and explosions.")},
+		{"lv2", QT_TRANSLATE_NOOP("HoverHelp", "Loads third-party LV2 instruments. The sound depends on the plugin you load.")},
+		{"vestige", QT_TRANSLATE_NOOP("HoverHelp", "Loads third-party VST instruments. The sound depends on the plugin you load.")},
+		{"carla rack", QT_TRANSLATE_NOOP("HoverHelp", "Hosts third-party plugins (VST, LV2 and more). The sound depends on the plugins you load.")},
+		{"carla patchbay", QT_TRANSLATE_NOOP("HoverHelp", "Hosts and wires together third-party plugins. The sound depends on the plugins you load.")},
+	};
+	return table;
+}
+
+//! What a sample or preset sounds like, guessed from words in its name or folder
+const std::vector<KeywordHelp>& soundKeywords()
+{
+	const auto ci = QRegularExpression::CaseInsensitiveOption;
+	static const auto table = std::vector<KeywordHelp>{
+		{QRegularExpression{R"(\b808\b)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "808: a deep, booming electronic bass drum, the backbone of trap and hip-hop low end.")},
+		{QRegularExpression{R"(kick|bassdrum|bass_drum|\bbd\b)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Kick drum: the low thump that drives the beat, usually on every beat or on 1 and 3.")},
+		{QRegularExpression{R"(snare|\bsd\b)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Snare drum: the sharp crack of the backbeat, usually on beats 2 and 4.")},
+		{QRegularExpression{R"(clap)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Clap: a bright hand-clap hit, often layered with or used instead of the snare.")},
+		{QRegularExpression{R"(hi-?hat|\bhh\b|\bhat)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Hi-hat: short ticking cymbal that keeps time. Closed hats are tight; open hats ring out.")},
+		{QRegularExpression{R"(crash|ride|cymbal)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Cymbal: a ringing metallic hit. Crashes mark the start of a section; rides keep a steady pattern.")},
+		{QRegularExpression{R"(\btom|tom\d)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Tom: a pitched drum, great for fills between sections.")},
+		{QRegularExpression{R"(rim|shaker|tamb|conga|bongo|cowbell|clav\d|perc|latin)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Percussion: a small hit that adds groove and detail on top of the main drums.")},
+		{QRegularExpression{R"(drum ?loop|beat|break)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Drum loop: a ready-made beat. Drop it on a sample track and match the song tempo.")},
+		{QRegularExpression{R"(bass)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Bass: low notes that carry the groove and fill out the bottom of the mix.")},
+		{QRegularExpression{R"(pad|string|choir|ambient|atmo)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Pad / strings: soft, sustained sound that fills the background and sets the mood.")},
+		{QRegularExpression{R"(lead|solo|saw)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Lead: a bright sound that cuts through the mix, for melodies and hooks.")},
+		{QRegularExpression{R"(pluck|harp|guitar|pizz)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Pluck: a short, plucked sound that fades quickly, great for riffs and arpeggios.")},
+		{QRegularExpression{R"(piano|keys|organ|rhodes|clavi|harpsi)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Keys: piano or organ-style sound for chords and melodies.")},
+		{QRegularExpression{R"(bell|chime|glock|mallet|marimba)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Bell: a clear, ringing tone for sparkly melodies and accents.")},
+		{QRegularExpression{R"(brass|trumpet|horn|sax|flute|violin|cello|orchestr)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Orchestral / acoustic instrument sound.")},
+		{QRegularExpression{R"(vocal|\bvox|voice)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Vocal: a voice sample, for chops, hooks and texture.")},
+		{QRegularExpression{R"(chip|8-?bit|retro|nes\b|gameboy)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Chiptune: retro 8-bit video-game style sound.")},
+		{QRegularExpression{R"(\bfx\b|effect|riser|sweep|explo|warp|scratch|noise|impact)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Sound effect: risers, sweeps and hits for transitions and drama.")},
+		{QRegularExpression{R"(wave|shape|sine|square|saw|triangle)", ci}, QT_TRANSLATE_NOOP("HoverHelp", "Basic waveform: a raw tone used as the starting point for building synth sounds.")},
+	};
+	return table;
+}
+
+class FallbackToolTipFilter : public QObject
+{
+public:
+	using QObject::QObject;
+
+protected:
+	bool eventFilter(QObject* watched, QEvent* event) override
+	{
+		if (event->type() != QEvent::ToolTip || !watched->isWidgetType()) { return false; }
+
+		auto* widget = static_cast<QWidget*>(watched);
+		// Respect explicit tooltips and controls that draw their own hover text
+		if (!widget->toolTip().isEmpty()
+			|| dynamic_cast<FloatModelEditorBase*>(widget) || dynamic_cast<Fader*>(widget)) { return false; }
+
+		auto* view = dynamic_cast<ModelView*>(widget);
+		if (view == nullptr || view->model() == nullptr || !enabled()) { return false; }
+
+		const auto name = view->model()->displayName();
+		if (name.isEmpty()) { return false; }
+
+		QString usage;
+		if (dynamic_cast<ComboBox*>(widget))
+		{
+			usage = QCoreApplication::translate("HoverHelp", "Click to pick an option, or scroll over it to step through the choices.");
+		}
+		else if (dynamic_cast<AutomatableButton*>(widget))
+		{
+			usage = QCoreApplication::translate("HoverHelp", "Click to switch it on or off.");
+		}
+		else if (dynamic_cast<LcdSpinBox*>(widget))
+		{
+			usage = QCoreApplication::translate("HoverHelp", "Drag up/down or scroll to change the number; double-click to type it.");
+		}
+		else { return false; }
+
+		auto description = describeParameter(name);
+		description = description.isEmpty() ? usage : description + ' ' + usage;
+		QToolTip::showText(static_cast<QHelpEvent*>(event)->globalPos(), tip(name, description), widget);
+		return true;
+	}
+};
+
 } // namespace
 
 
@@ -182,6 +313,80 @@ QString describeParameter(const QString& name)
 		}
 	}
 	return QString{};
+}
+
+
+QString describeInstrument(const QString& displayName)
+{
+	const auto key = displayName.trimmed().toLower();
+	for (const auto& [name, description] : instrumentHelp())
+	{
+		if (key == QLatin1String(name)) { return tr(description); }
+	}
+	return QString{};
+}
+
+
+QString describeFile(const QString& path)
+{
+	const auto info = QFileInfo{path};
+	const auto suffix = info.suffix().toLower();
+	const auto folder = info.dir().dirName();
+	const auto words = info.completeBaseName() + ' ' + folder;
+
+	const auto soundType = [&]() -> QString {
+		for (const auto& entry : soundKeywords())
+		{
+			if (entry.pattern.match(words).hasMatch()) { return tr(entry.description); }
+		}
+		return QString{};
+	};
+
+	if (suffix == "mmp" || suffix == "mmpz")
+	{
+		return tr("A song project. Double-click to open it (you will be asked to save your current song first).");
+	}
+	if (suffix == "mid" || suffix == "midi")
+	{
+		return tr("A MIDI file: notes only, no sound of its own. Double-click to import it as new instrument tracks.");
+	}
+	if (suffix == "sf2" || suffix == "sf3")
+	{
+		return tr("A SoundFont: a bank of realistic sampled instruments. Drag it onto a track to play it with Sf2 Player.");
+	}
+	if (suffix == "xpf" || suffix == "xiz")
+	{
+		// Presets live in a folder named after their instrument
+		auto text = soundType();
+		const auto instrument = describeInstrument(folder);
+		if (!instrument.isEmpty())
+		{
+			text += (text.isEmpty() ? QString{} : QStringLiteral(" ")) + tr("Made with %1: %2").arg(folder, instrument);
+		}
+		return text + (text.isEmpty() ? QString{} : QStringLiteral(" "))
+			+ tr("Drag it onto a track or into an editor to use it; click to hear a preview.");
+	}
+
+	static const auto audioSuffixes = QStringList{"wav", "ogg", "flac", "mp3", "aif", "aiff", "ds", "spx", "voc", "au", "raw"};
+	if (audioSuffixes.contains(suffix))
+	{
+		auto text = soundType();
+		static const auto bpm = QRegularExpression{R"((\d{2,3})\s*bpm)", QRegularExpression::CaseInsensitiveOption};
+		if (const auto match = bpm.match(info.completeBaseName()); match.hasMatch())
+		{
+			text += (text.isEmpty() ? QString{} : QStringLiteral(" ")) + tr("Recorded at %1 BPM.").arg(match.captured(1));
+		}
+		return text + (text.isEmpty() ? QString{} : QStringLiteral(" "))
+			+ tr("Click to preview it; drag it onto a track, into the Pattern Editor, or onto an instrument to use it.");
+	}
+	return QString{};
+}
+
+
+void installFallbackToolTips()
+{
+	static auto* filter = new FallbackToolTipFilter{qApp};
+	qApp->installEventFilter(filter);
 }
 
 

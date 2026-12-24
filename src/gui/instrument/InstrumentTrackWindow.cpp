@@ -473,7 +473,9 @@ void InstrumentTrackWindow::updateInstrumentView()
 	{
 		m_instrumentView = m_track->m_instrument->createView( m_tabWidget );
 		m_tabWidget->addTab( m_instrumentView, tr( "Plugin" ), "plugin_tab", 0 );
-		m_tabWidget->setTabHelp(0, tr("The instrument's own controls: this is where you design its basic sound."));
+		const auto sound = HoverHelp::describeInstrument(m_track->m_instrument->descriptor()->displayName);
+		m_tabWidget->setTabHelp(0, (sound.isEmpty() ? QString{} : sound + ' ')
+			+ tr("These are the instrument's own controls: this is where you design its basic sound."));
 		m_tabWidget->setActiveTab( 0 );
 
 		// If instrument is resizable, unset size constraints on tabs.

@@ -61,9 +61,9 @@ TrackLabelButton::TrackLabelButton( TrackView * _tv, QWidget * _parent ) :
 	setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 	
 	setIconSize( QSize( 24, 24 ) );
-	setToolTip(HoverHelp::tip(tr("Track name"),
+	setHoverHelp(tr("Track name"),
 		tr("Click to open this track's window (instrument sound, effects and settings). "
-			"Double-click or right-click to rename the track.")));
+			"Double-click or right-click to rename the track."));
 	connect(m_renameLineEdit, &TrackRenameLineEdit::editingFinished, this, &TrackLabelButton::renameFinished);
 	connect( m_trackView->getTrack(), SIGNAL(dataChanged()), this, SLOT(update()));
 	connect( m_trackView->getTrack(), SIGNAL(nameChanged()), this, SLOT(nameChanged()));
@@ -233,13 +233,21 @@ QString TrackLabelButton::elideName( const QString &name )
 	const int maxTextWidth = width() - spacing - iconSize().width();
 	if( maxTextWidth < 1 )
 	{
-		setToolTip( m_trackView->getTrack()->displayName() );
+		// Compact mode hides the name, so show it in the tooltip
+		setToolTip(HoverHelp::tip(m_trackView->getTrack()->displayName(), m_hoverDescription));
 		return QString( " " );
 	}
-	setToolTip( "" );
+	setToolTip(HoverHelp::tip(m_hoverTitle, m_hoverDescription));
 	QFontMetrics metrics( font() );
 	QString elidedName = metrics.elidedText( name, Qt::ElideRight, maxTextWidth );
 	return elidedName;
+}
+
+void TrackLabelButton::setHoverHelp(const QString& title, const QString& description)
+{
+	m_hoverTitle = title;
+	m_hoverDescription = description;
+	setToolTip(HoverHelp::tip(title, description));
 }
 
 bool TrackLabelButton::isInCompactMode() const

@@ -25,6 +25,8 @@
 
 #include "FileBrowser.h"
 
+#include "HoverHelp.h"
+
 #include <PathUtil.h>
 #include <QApplication>
 #include <QCheckBox>
@@ -36,6 +38,7 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QProgressBar>
+#include <QToolTip>
 #include <QScrollBar>
 #include <QPushButton>
 #include <QShortcut>
@@ -868,6 +871,31 @@ void FileBrowserTreeWidget::stopPreview()
 }
 
 
+
+
+bool FileBrowserTreeWidget::viewportEvent(QEvent* event)
+{
+	if (event->type() == QEvent::ToolTip && HoverHelp::enabled())
+	{
+		auto* helpEvent = static_cast<QHelpEvent*>(event);
+		if (auto* file = dynamic_cast<FileItem*>(itemAt(helpEvent->pos())))
+		{
+			// Describe what the file sounds like or is for, keeping any tooltip the item already has
+			const auto description = HoverHelp::describeFile(file->fullName());
+			if (!description.isEmpty())
+			{
+				auto text = HoverHelp::tip(file->text(0), description);
+				if (const auto existing = file->toolTip(0); !existing.isEmpty())
+				{
+					text.replace(QStringLiteral("</qt>"), QStringLiteral("<br><i>%1</i></qt>").arg(existing.toHtmlEscaped()));
+				}
+				QToolTip::showText(helpEvent->globalPos(), text, viewport());
+				return true;
+			}
+		}
+	}
+	return QTreeWidget::viewportEvent(event);
+}
 
 
 void FileBrowserTreeWidget::mouseMoveEvent( QMouseEvent * me )

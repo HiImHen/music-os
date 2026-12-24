@@ -46,6 +46,28 @@ LMMS_EXPORT QString tip(const QString& title, const QString& description);
  */
 LMMS_EXPORT QString describeParameter(const QString& name);
 
+/**
+ * Describes the kind of sound an instrument plugin makes, by its display name
+ * (e.g. "TripleOscillator", "Kicker", "Sf2 Player").
+ * @returns an empty string when the instrument is unknown
+ */
+LMMS_EXPORT QString describeInstrument(const QString& displayName);
+
+/**
+ * Describes what a file in the sidebar browsers sounds like or is for, guessed
+ * from its folder and file name (e.g. a kick drum, a bass preset, a demo song).
+ * @param path absolute or relative path of the file
+ * @returns an empty string when nothing useful can be said
+ */
+LMMS_EXPORT QString describeFile(const QString& path);
+
+/**
+ * Installs an application-wide fallback so that any automatable control without
+ * its own tooltip (switches, drop-down lists, number displays) still explains
+ * itself on hover, using its name.
+ */
+LMMS_EXPORT void installFallbackToolTips();
+
 //! One-line reminder of how to operate a knob or slider with the mouse
 LMMS_EXPORT QString knobUsage();
 

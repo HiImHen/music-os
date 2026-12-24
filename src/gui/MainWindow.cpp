@@ -245,6 +245,9 @@ MainWindow::MainWindow() :
 	}
 
 	installEventFilter(this);
+
+	// Give every switch, drop-down and number display a hover description
+	HoverHelp::installFallbackToolTips();
 }
 
 
